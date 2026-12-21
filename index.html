@@ -149,6 +149,23 @@ h1.serif{font-size:36px;margin:8px 0 2px;line-height:1.05;font-weight:600}
 .note p{font-family:Caveat,cursive;font-size:27px;line-height:34px;margin:4px 0 6px;color:#3b2a30;text-align:left;background:repeating-linear-gradient(transparent 0 33px,#eadfce 33px 34px)}
 .sig{font-family:Caveat,cursive;font-size:24px;color:var(--rose);text-align:right;margin-bottom:14px}
 
+.photo-card{max-height:88vh;overflow:auto;touch-action:pan-y;text-align:left}
+.photo-card .eyebrow,.photo-card .lead{text-align:center}
+.photo-card .lead{font-size:17px}
+label.btn{display:inline-block}
+#photoList{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+#photoList .ph{position:relative;border-radius:10px;overflow:hidden;background:#eee}
+#photoList img{width:100%;height:110px;object-fit:cover;display:block}
+#photoList input{width:100%;border:0;border-top:1px solid #e6d9cc;padding:7px 8px;font:600 12px Nunito,sans-serif;background:#fff;user-select:text;-webkit-user-select:text}
+#photoList .rm{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:13px;cursor:pointer}
+.step{background:#f3ebe1;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.45}
+.step b{color:var(--rose)}
+.step .lnk{display:flex;gap:6px;margin-top:6px}
+.step .lnk input{flex:1;min-width:0;border:1px solid #e0d2c4;border-radius:8px;padding:6px 8px;font:600 11px Nunito,sans-serif;user-select:text;-webkit-user-select:text}
+.step .btn{padding:8px 14px;font-size:13px}
+.center{text-align:center}
+#viewScr img{max-width:92vw;max-height:70vh;border-radius:6px;border:8px solid #fbf6ee;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+#viewCap{font-family:Caveat,cursive;color:#fff;font-size:28px;margin:14px 0 6px;text-shadow:0 2px 10px rgba(0,0,0,.5);text-align:center}
 #lettersScr .list{width:min(88vw,380px);max-height:72vh;overflow:auto;touch-action:pan-y;padding:6px}
 #lettersScr .note{margin:0 auto 18px;transform:rotate(-1deg)}
 #lettersScr .note:nth-child(2n){transform:rotate(1.2deg)}
@@ -257,8 +274,37 @@ h1.serif{font-size:36px;margin:8px 0 2px;line-height:1.05;font-weight:600}
     <div class="eyebrow">Yigit uchun kirish</div>
     <h1 class="serif" id="boyHello"></h1>
     <p class="lead" id="boyLead"></p>
-    <div class="btnrow"><button class="btn primary" id="boyGo">Parijga kirish 💚</button></div>
+    <div class="btnrow"><button class="btn ghost" id="boyPhotos">📷 Rasmlarimiz</button><button class="btn primary" id="boyGo">Parijga kirish 💚</button></div>
+    <div class="step center" id="galleryStatus" style="display:none"></div>
   </div>
+</div>
+
+<!-- Rasmlarni joylash (faqat yigit) -->
+<div id="photoScr" class="screen veil">
+  <div class="card photo-card">
+    <div class="eyebrow">Rasmlarimiz galereyasi</div>
+    <p class="lead">10 tagacha rasm tanla. Ular Parij ko‘chasida molbertlarda turadi. Rasmlar shifrlanadi: ularni faqat maxfiy havolasi bor ikkovingiz ko‘ra olasiz.</p>
+    <div class="center" style="margin-top:12px"><label class="btn ghost" for="photoInput">📷 Rasmlarni tanlash</label></div>
+    <input type="file" id="photoInput" accept="image/*" multiple hidden>
+    <div id="photoList"></div>
+    <div class="btnrow"><button class="btn ghost" id="photoClose">Yopish</button><button class="btn primary" id="photoSave" disabled>Shifrlash 🔒</button></div>
+    <div id="photoDone" style="display:none">
+      <div class="step"><b>1.</b> <code>rasmlar.enc</code> fayli kompyuteringizga yuklab olindi. Ichidagi rasmlar shifrlangan, kalitsiz uni hech kim ocha olmaydi.
+        <div class="lnk"><button class="btn ghost" id="dlAgain">⬇ Qayta yuklab olish</button></div></div>
+      <div class="step"><b>2.</b> Shu faylni GitHub'dagi <i>taklifnoma</i> repongizga yuklang: sahifa ochilganda faylni sudrab tashlang va <i>Commit changes</i> ni bosing. 1–2 daqiqadan keyin u saytda paydo bo‘ladi.
+        <div class="lnk"><a class="btn primary" id="ghUpload" target="_blank" rel="noopener">GitHub'ni ochish ↗</a></div></div>
+      <div class="step"><b>3.</b> Endi faqat shu <b>yangi</b> havolalardan foydalaning. Maxfiy kalit havolaning <code>#</code> belgisidan keyingi qismida, u hech qayerga yuborilmaydi. Havolalarni boshqa hech kimga bermang.
+        <div style="margin-top:8px">💗 Uning havolasi:</div><div class="lnk"><input id="herLink" readonly><button class="btn ghost" data-copy="herLink">Nusxa</button></div>
+        <div style="margin-top:8px">💚 Sizning havolangiz:</div><div class="lnk"><input id="hisLink" readonly><button class="btn ghost" data-copy="hisLink">Nusxa</button></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Rasmni katta ko'rish -->
+<div id="viewScr" class="screen veil">
+  <img id="viewImg" alt="">
+  <div id="viewCap"></div>
+  <button class="btn ghost" id="viewClose">Yopish</button>
 </div>
 
 <!-- Tort -->
@@ -693,7 +739,8 @@ function person({ hair, top, bottom, shoes, female }) {
   return { g, legL, legR, armL, armR };
 }
 /* ---------- rollar: qiz (asosiy havola) yoki yigit (#yigit) ---------- */
-const ROLE = /yigit/i.test(location.hash) ? 'him' : 'her';
+const HASH = {}; location.hash.slice(1).split('&').forEach(t => { const i = t.indexOf('='); if (t) HASH[i < 0 ? t : t.slice(0, i)] = i < 0 ? '1' : decodeURIComponent(t.slice(i + 1)); });
+const ROLE = HASH.yigit ? 'him' : 'her';
 const OTHER = ROLE === 'her' ? 'him' : 'her';
 
 const her = person({ female: true, hair: '#3b2418', top: '#e7a1ae', shoes: '#f4efe6' });
@@ -979,6 +1026,7 @@ function setQuest(i) {
 function toast(t, ms = 3200) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), ms); }
 function startPlay() {
   state = 'play'; me.heading = other.heading = Math.PI; beacon.visible = true; show('#hud'); $('#hud').classList.add('play');
+  setTimeout(() => musicEl.classList.remove('open'), 6000);
   quest = -1; setQuest(0);
   if (ROLE === 'her') setStage('paris'); else if (NET.online) applyHerState(NET.herState || {});
   const touch = matchMedia('(pointer:coarse)').matches;
@@ -994,7 +1042,9 @@ function showNote(key, after) {
 }
 function resume() { state = 'play'; $('#hud').classList.add('play'); }
 $('#action').onclick = () => {
-  if (state !== 'play' || ROLE !== 'her') return; const q = QUESTS[quest];
+  if (state !== 'play' || !$('#action').classList.contains('on')) return;
+  if (actionMode === 'photo' && nearPhoto) { openPhoto(nearPhoto); return; }
+  if (ROLE !== 'her') return; const q = QUESTS[quest];
   if (q.note === 'cafe') showNote('cafe', () => { resume(); setQuest(1); sendHB(); toast('Keyingi manzil — gullar 🌷'); });
   else if (q.note === 'flowers') showNote('flowers', () => { bouquet.visible = true; resume(); setQuest(2); sendHB(); toast('Gullar endi sening qo‘lingda 💐'); });
   else if (q.note === 'carousel') { send({ t: 'ev', k: 'ride' }); startRide(); }
@@ -1015,6 +1065,112 @@ function endRide() {
   if (other.net) other.net.copy(other.pos);
   camera.position.set(0, 3.5, me.pos.z + 7.2); camLook.set(0, 1.2, me.pos.z - 4);
 }
+
+/* ---------- rasmlar galereyasi (shifrlangan) ---------- */
+// Joylar: ko'chaning ikki chetida, yurish tartibida. [tomon, z]
+const SLOTS = [[1, -9], [-1, -17], [-1, -24], [1, -34], [-1, -41], [1, -51], [1, -73], [-1, -82], [1, -108], [-1, -116]];
+const gallery = []; let actionMode = '', nearPhoto = null, photoItems = [];
+const woodMat = std('#7a5636'), frameMat = std('#c9a157', { metalness: .5, roughness: .35 });
+function easel(slot, item, tex) {
+  const [side, z] = slot, x = side * 6.45;
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = side > 0 ? -.62 : .62; world.add(g);
+  const asp = Math.max(.6, Math.min(1.7, item.w / item.h)), h = asp >= 1 ? 1.05 : 1.3, w = h * asp;
+  const cy = 1.15 + h / 2;
+  for (const lx of [-.35, .35]) { const l = new THREE.Mesh(new THREE.BoxGeometry(.06, 2.6, .06), woodMat); l.position.set(lx, 1.25, -.05); l.rotation.z = lx > 0 ? -.12 : .12; g.add(l); }
+  const back = new THREE.Mesh(new THREE.BoxGeometry(.06, 2.5, .06), woodMat); back.position.set(0, 1.2, -.42); back.rotation.x = .35; g.add(back);
+  const shelf = new THREE.Mesh(new THREE.BoxGeometry(Math.max(.9, w * .9), .06, .18), woodMat); shelf.position.set(0, 1.1, .03); g.add(shelf);
+  const fr = new THREE.Mesh(new THREE.BoxGeometry(w + .14, h + .14, .05), frameMat); fr.position.set(0, cy, .02); g.add(fr);
+  const ph = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+  ph.position.set(0, cy, .05); g.add(ph);
+  if (item.cap) {
+    const ct = canvasTex(512, 96, (c) => { c.fillStyle = '#fbf6ee'; c.fillRect(0, 0, 512, 96); c.fillStyle = '#7a3442'; c.font = '600 42px Caveat, cursive'; c.textAlign = 'center'; c.fillText(item.cap.slice(0, 34), 256, 62); });
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(.9, w), Math.max(.9, w) * 96 / 512), new THREE.MeshBasicMaterial({ map: ct, toneMapped: false }));
+    pl.position.set(0, 1.0, .14); g.add(pl);
+  }
+  const hp = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true })); hp.scale.setScalar(.28); hp.position.set(0, cy + h / 2 + .25, .05); g.add(hp);
+  OBST.push([V3(x, 0, z), .75]);
+  gallery.push({ group: g, pos: V3(x, 0, z), item, src: item.src });
+}
+function clearGallery() { for (const g of gallery) world.remove(g.group); gallery.length = 0; OBST.length = 0; }
+function buildGallery(items) {
+  clearGallery(); photoItems = items;
+  items.slice(0, SLOTS.length).forEach((it, i) => {
+    const img = new Image();
+    img.onload = () => { const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAXA; t.needsUpdate = true; easel(SLOTS[i], it, t); };
+    it.src = 'data:image/jpeg;base64,' + it.img; img.src = it.src;
+  });
+}
+function openPhoto(g) {
+  $('#viewImg').src = g.src; $('#viewCap').textContent = g.item.cap || '💗';
+  state = 'view'; $('#hud').classList.remove('play'); show('#viewScr');
+}
+$('#viewClose').onclick = () => { hide('#viewScr'); resume(); };
+
+/* shifrlash: AES-GCM, kalit faqat havolaning # qismida */
+const b64u = { enc: a => btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), dec: s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)) };
+let KEY = HASH.k || (ROLE === 'him' ? localStorage.getItem('tk_key') : '') || '';
+const aesKey = k => crypto.subtle.importKey('raw', b64u.dec(k), 'AES-GCM', false, ['encrypt', 'decrypt']);
+async function loadGallery() {
+  if (!KEY || !crypto.subtle) return false;
+  try {
+    const r = await fetch('rasmlar.enc?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return false;
+    const buf = new Uint8Array(await r.arrayBuffer());
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, await aesKey(KEY), buf.slice(12));
+    const data = JSON.parse(new TextDecoder().decode(plain));
+    buildGallery(data.items || []); return data.items.length;
+  } catch (e) { console.warn('galereya ochilmadi', e); return false; }
+}
+loadGallery().then(n => { if (ROLE === 'him' && n) { const el = $('#galleryStatus'); el.style.display = 'block'; el.textContent = `🖼 Galereyada ${n} ta rasm bor`; } });
+
+/* rasm yuklash oynasi (yigit) */
+let picked = [], encBlob = null;
+$('#boyPhotos').onclick = () => { hide('#boyScr'); show('#photoScr'); };
+$('#photoClose').onclick = () => { hide('#photoScr'); show('#boyScr'); };
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1100 / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url); res({ w, h, img: cv.toDataURL('image/jpeg', .82).split(',')[1], cap: '' });
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+function renderPicked() {
+  $('#photoList').innerHTML = picked.map((p, i) => `<div class="ph"><img src="data:image/jpeg;base64,${p.img}"><button class="rm" data-i="${i}">✕</button><input data-i="${i}" maxlength="34" placeholder="Izoh (ixtiyoriy)" value="${esc(p.cap)}"></div>`).join('');
+  $('#photoSave').disabled = !picked.length;
+}
+$('#photoList').addEventListener('input', e => { if (e.target.dataset.i) picked[e.target.dataset.i].cap = e.target.value; });
+$('#photoList').addEventListener('click', e => { if (e.target.classList.contains('rm')) { picked.splice(+e.target.dataset.i, 1); renderPicked(); } });
+$('#photoInput').onchange = async e => {
+  const files = [...e.target.files].slice(0, SLOTS.length - picked.length);
+  for (const f of files) { try { picked.push(await shrink(f)); } catch (err) { } }
+  e.target.value = ''; renderPicked();
+};
+function download() { const a = document.createElement('a'); a.href = URL.createObjectURL(encBlob); a.download = 'rasmlar.enc'; document.body.appendChild(a); a.click(); a.remove(); }
+$('#dlAgain').onclick = download;
+document.addEventListener('click', e => { const id = e.target.dataset && e.target.dataset.copy; if (!id) return; const inp = $('#' + id); inp.select(); navigator.clipboard?.writeText(inp.value); e.target.textContent = '✓'; });
+$('#photoSave').onclick = async () => {
+  if (!picked.length) return;
+  $('#photoSave').disabled = true; $('#photoSave').textContent = 'Shifrlanmoqda…';
+  if (!KEY) KEY = b64u.enc(crypto.getRandomValues(new Uint8Array(16)));
+  localStorage.setItem('tk_key', KEY);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const items = picked.map(p => ({ w: p.w, h: p.h, cap: p.cap.trim(), img: p.img }));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aesKey(KEY), new TextEncoder().encode(JSON.stringify({ v: 1, items })));
+  encBlob = new Blob([iv, new Uint8Array(ct)], { type: 'application/octet-stream' });
+  download();
+  buildGallery(items.map(i => ({ ...i })));
+  const base = location.origin + location.pathname;
+  $('#herLink').value = base + '#k=' + KEY; $('#hisLink').value = base + '#yigit&k=' + KEY;
+  const user = location.hostname.split('.')[0], repo = location.pathname.split('/').filter(Boolean)[0] || 'taklifnoma';
+  $('#ghUpload').href = `https://github.com/${user}/${repo}/upload/main`;
+  $('#photoDone').style.display = 'block'; $('#photoSave').textContent = 'Shifrlandi ✓';
+  history.replaceState(null, '', '#yigit&k=' + KEY);
+  $('#photoDone').scrollIntoView({ behavior: 'smooth' });
+};
 
 /* ---------- final: tort, tilak, savol ---------- */
 let finalCam = null, fwTimer = 0, fwRate = 0, finalStep = 0;   // 1 tort, 2 puflandi, 3 savol, 4 ha
@@ -1141,10 +1297,11 @@ joy.addEventListener('pointerup', endJ); joy.addEventListener('pointercancel', e
 /* ---------- harakat ---------- */
 const camLook = V3(0, 1.2, 0);
 const groundY = z => z >= Z_STAIRS ? 0 : z <= Z_PLAT ? 3 : (Z_STAIRS - z) / (Z_STAIRS - Z_PLAT) * 3;
+const OBST = [];
 function collide(p) {
   p.z = Math.min(8, Math.max(Z_END + 1.2, p.z));
   p.x = Math.max(-7.3, Math.min(7.3, p.x));
-  for (const [c, r] of [[CAR, CAR_R + .5], [V3(CAFE.x, 0, CAFE.z), 1.5], [V3(FLOW.x, 0, FLOW.z), 1.3]]) {
+  for (const [c, r] of [[CAR, CAR_R + .5], [V3(CAFE.x, 0, CAFE.z), 1.5], [V3(FLOW.x, 0, FLOW.z), 1.3], ...OBST]) {
     const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz);
     if (d < r) { const k = r / (d || 1e-3); p.x = c.x + dx * k; p.z = c.z + dz * k; }
   }
@@ -1186,14 +1343,16 @@ function loop() {
       me.heading = angLerp(me.heading, Math.atan2(ix, iz), Math.min(1, dt * 10));
     }
     me.pos.y = groundY(me.pos.z);
+    const btn = $('#action'); let label = '';
+    actionMode = '';
     if (ROLE === 'her') {
       const q = QUESTS[quest];
       if (q.auto) { if (me.pos.z < q.pos.z + 1.5) startFinal(); }
-      else {
-        const near = Math.hypot(me.pos.x - q.pos.x, me.pos.z - q.pos.z) < q.r;
-        const btn = $('#action'); if (near) { btn.textContent = q.btn; btn.classList.add('on'); } else btn.classList.remove('on');
-      }
+      else if (Math.hypot(me.pos.x - q.pos.x, me.pos.z - q.pos.z) < q.r) { label = q.btn; actionMode = 'quest'; }
     }
+    nearPhoto = null;
+    if (!actionMode) for (const g of gallery) if (Math.hypot(me.pos.x - g.pos.x, me.pos.z - g.pos.z) < 3.2) { nearPhoto = g; actionMode = 'photo'; label = '🖼 Rasmni ko‘rish'; break; }
+    if (label) { if (btn.textContent !== label) btn.textContent = label; btn.classList.add('on'); } else btn.classList.remove('on');
   }
 
   // sherik: onlayn bo'lsa tarmoqdan, bo'lmasa (qizda) yonida yuradi
