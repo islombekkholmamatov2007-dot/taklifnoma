@@ -1321,7 +1321,7 @@ function sendHB() {
   const o = { t: 'hb', x: +me.pos.x.toFixed(2), y: +me.pos.y.toFixed(2), z: +me.pos.z.toFixed(2), h: +me.heading.toFixed(2) };
   if (ROLE === 'her') Object.assign(o, { st: stage, q: quest, n: magicOn, ft: fight ? 1 : 0, b: bouquet.visible ? 1 : 0, r: ride ? (ride.down ? 2 : 1) : 0, f: finalStep, d: dance ? 1 : 0, rh: taken });
   else o.in = state === 'intro' ? 0 : 1;   // yigit sahnaga kirdimi yoki hali kirish oynasidami
-  if (fight) o.hs = hitsTaken;
+  if (fight && !fight.solo) o.hs = hitsTaken;
   send(o);
 }
 /* sherik sahifani yangilasa yoki boshqa qurilmadan kirsa, yangi oynasiga o'tiladi */
@@ -1528,13 +1528,15 @@ function peekNote(key, after) {
 }
 function soloStart(key) {
   if (key === 'carousel') { startRide(true); return; }
-  peekNote(key, () => { resume(); if (!partnerHere()) setQuest(key === 'cafe' ? 1 : 3); });
+  if (key === 'fight') { startFight(true); return; }
+  peekNote(key, () => { resume(); if (!partnerHere()) setQuest(key === 'cafe' ? 1 : 2); });
 }
 /* qiz birga boshlasa, yigitning yolg'iz ko'rayotgan oynasi yopiladi */
 function closePeek() {
   if (ROLE !== 'him') return;
   if (state === 'view' || state === 'note') { hide('#viewScr'); hide('#noteScr'); if (!ride) resume(); }
   if (ride && ride.solo) { endRide(); resume(); }
+  if (fight && fight.solo) endFight(true);
 }
 $('#heartBtn').onclick = () => { popHeart(me); send({ t: 'ev', k: 'heart' }); };
 
@@ -1558,14 +1560,14 @@ const fighting = now => fight && now > fight.t0 && now < fight.end;
 function myThrow() {
   const now = performance.now(); if (state !== 'play' || now - lastThrow < 520 || !other.root.visible || (fight && now < fight.t0)) return;
   lastThrow = now; const { f, v } = throwBall(me, other), r = x => +x.toFixed(2);
-  send({ t: 'ev', k: 'sb', p: f.toArray().map(r), v: v.toArray().map(r) });
+  if (!fight || !fight.solo) send({ t: 'ev', k: 'sb', p: f.toArray().map(r), v: v.toArray().map(r) });
 }
 function netBall(o) { if (state === 'intro' || !Array.isArray(o.p) || !Array.isArray(o.v)) return; other.throwT = 1; addBall(V3(...o.p.map(Number)), V3(...o.v.map(Number)), other); }
 /* menga tegdi: hal qiluvchi hisob tekkan odamning telefonida */
 function gotHit() {
   me.hitT = 1; if (fighting(performance.now())) { hitsTaken++; score[OTHER] = hitsTaken; }
   $('#frost').classList.add('on'); setTimeout(() => $('#frost').classList.remove('on'), 260); if (navigator.userActivation?.hasBeenActive) try { navigator.vibrate?.(50); } catch (e) { }
-  send({ t: 'ev', k: 'hit', n: hitsTaken });
+  if (!fight || !fight.solo) send({ t: 'ev', k: 'hit', n: hitsTaken });
 }
 function landed(n) { other.hitT = 1; if (fight && n > score[ROLE]) score[ROLE] = n; }
 function updateBalls(dt) {
@@ -1580,30 +1582,31 @@ function updateBalls(dt) {
   for (let i = puffs.length - 1; i >= 0; i--) { const q = puffs[i]; q.t += dt; q.v.y -= 5 * dt; q.s.position.addScaledVector(q.v, dt); q.s.scale.setScalar(.12 + q.t * .5); q.s.material.opacity = Math.max(0, 1 - q.t / .7); if (q.t > .7) { scene.remove(q.s); q.s.material.dispose(); puffs.splice(i, 1); } }
   for (const a of [me, other]) { a.hitT = Math.max(0, (a.hitT || 0) - dt / 2.6); a.throwT = Math.max(0, (a.throwT || 0) - dt * 3.2); a.p.hitCap.visible = a.hitT > 0; a.p.g.rotation.x = a.hitT > .85 ? -(a.hitT - .85) * 1.6 : 0; }
 }
-function startFight() {
+function startFight(solo = false) {
   if (fight || state !== 'play') return;
-  const now = performance.now(); fight = { t0: now + 3200, end: now + 3200 + FIGHT_SEC * 1000, ai: 0 }; hitsTaken = score.her = score.him = 0;
+  const now = performance.now(); fight = { t0: now + 3200, end: now + 3200 + FIGHT_SEC * 1000, ai: 0, solo }; hitsTaken = score.her = score.him = 0;
   wall.visible = true; beacon.visible = false; $('#action').classList.remove('on'); $('#hud').classList.add('fight');
-  A.her.pos.set(.8, 0, -72); A.him.pos.set(-.8, 0, -80); A.her.heading = Math.PI; A.him.heading = 0; if (other.net) other.net.copy(other.pos);
+  A.her.pos.set(.8, 0, -72); A.him.pos.set(-.8, 0, -80); A.her.heading = Math.PI; A.him.heading = 0; if (other.net && !solo) other.net.copy(other.pos);
   const f = ROLE === 'him' ? -1 : 1; camera.position.set(0, 3.5, me.pos.z + 7.2 * f); camLook.set(0, 1.2, me.pos.z - 4 * f);
   toast('Tayyorlan… ❄️ ni bosib ot, yurib qoch!', 3000); if (ROLE === 'her') sendHB();
 }
-function endFight() {
-  if (!fight) return; fight = null; wall.visible = false; beacon.visible = true; $('#hud').classList.remove('fight');
-  A.her.pos.set(.35, 0, FIGHT_Z); A.him.pos.set(-.35, 0, FIGHT_Z); A.her.heading = A.him.heading = Math.PI; if (other.net) other.net.copy(other.pos);
+function endFight(quiet = false) {
+  if (!fight) return; const { solo } = fight; fight = null; wall.visible = false; beacon.visible = true; $('#hud').classList.remove('fight');
+  A.her.pos.set(.35, 0, FIGHT_Z); A.him.pos.set(-.35, 0, FIGHT_Z); A.her.heading = A.him.heading = Math.PI; if (other.net) { if (solo) other.pos.copy(other.net); else other.net.copy(other.pos); }
   camera.position.set(0, 3.5, me.pos.z + 7.2); camLook.set(0, 1.2, me.pos.z - 4);
+  $('#questText').textContent = QUESTS[quest].text; if (quiet) return;
   const r = `${score.her} : ${score.him}`, d = score.her - score.him;
   toast(d > 0 ? `🏆 ${C.toName} yutdi! ${r}` : d < 0 ? `${C.fromName} yutdi, ${r}. Lekin bosh g‘olib baribir ${C.toName} 💗` : `Durang, ${r}! Ikkalangiz ham zo‘rsiz 💗`, 5500); hearts(20);
-  $('#questText').textContent = QUESTS[quest].text;
+  if (solo && !partnerHere()) setQuest(3);
   if (ROLE === 'her') { send({ t: 'ev', k: 'fend', a: score.her, b: score.him }); setQuest(3); sendHB(); }
 }
 function updateFight(now) {
   if (!fight) return;
   const left = Math.ceil((fight.end - now) / 1000), txt = now < fight.t0 ? `❄️ ${Math.ceil((fight.t0 - now) / 1000)}…` : `${C.toName} ${score.her} : ${score.him} ${C.fromName} · ${Math.max(0, left)}`;
   if ($('#questText').textContent !== txt) $('#questText').textContent = txt;
-  // zaxira rejimda yigitni kompyuter o'ynaydi
-  if (ROLE === 'her' && !partnerHere() && fighting(now) && now > fight.ai) { fight.ai = now + 1300 + Math.random() * 1300; throwBall(other, me, 2); }
-  if (now > fight.end + (ROLE === 'her' ? 0 : 4000)) endFight();
+  // zaxira rejimda yigitni, yigitning yolg'iz sinovida qizni kompyuter o'ynaydi
+  if ((fight.solo || (ROLE === 'her' && !partnerHere())) && fighting(now) && now > fight.ai) { fight.ai = now + 1300 + Math.random() * 1300; throwBall(other, me, 2); }
+  if (now > fight.end + (ROLE === 'her' || fight.solo ? 0 : 4000)) endFight();
 }
 $('#snowBtn').addEventListener('pointerdown', e => { e.preventDefault(); myThrow(); });
 
@@ -1943,7 +1946,7 @@ function applyHerState(o) {
   if (o.q != null && o.q !== quest && state !== 'final' && partnerHere()) setQuest(o.q);
   if (o.n === 1) goMagic();
   if (o.ft === 1 && !fight && state === 'play') startFight();
-  if (o.ft === 0 && fight && performance.now() > fight.t0) endFight();
+  if (o.ft === 0 && fight && !fight.solo && performance.now() > fight.t0) endFight();
   bouquet.visible = !!o.b;
   if (o.r === 0 && ride && !ride.solo && state === 'ride' && performance.now() - ride.t0 > 3000) { endRide(); resume(); }
   if (o.r === 1 && !ride && state === 'play' && o.q === 3) startRide();
@@ -1962,7 +1965,7 @@ function himEnding() {
 function himOnNet(o) {
   if (o.t === 'hb') {
     const prev = NET.stage; NET.stage = o.st; NET.herState = o;
-    if (prev !== o.st) { updatePartnerPill(); if (o.st === 'paris' && prev !== 'final' && prev !== 'dance') { joinHer = true; if (state === 'note' || (ride && ride.solo)) closePeek(); } }   // u kirdi: yolg'iz sinov to'xtaydi, yoniga o'tamiz
+    if (prev !== o.st) { updatePartnerPill(); if (o.st === 'paris' && prev !== 'final' && prev !== 'dance') { joinHer = true; if (state === 'note' || (ride && ride.solo) || (fight && fight.solo)) closePeek(); } }   // u kirdi: yolg'iz sinov to'xtaydi, yoniga o'tamiz
     applyHerState(o);
   }
   if (o.t !== 'ev') return;
@@ -2089,7 +2092,7 @@ function loop() {
     if (ROLE === 'him' && !fight) {
       const at = q => Math.hypot(me.pos.x - q.pos.x, me.pos.z - q.pos.z) < q.r + .8, cur = QUESTS[quest];
       if (together()) { if (cur && !cur.auto && at(cur)) { label = cur.btn; actionMode = 'quest'; } }
-      else { const q = QUESTS.find(q => q.note && at(q)); if (q) { soloKey = q.note; actionMode = 'solo'; label = { cafe: '☕ Kafega kirish', flowers: '🌹 Gullarni ko‘rish', carousel: '🎡 Charxpalakka chiqish' }[q.note]; } }
+      else { const q = QUESTS.find(q => (q.note || (q.fight && !partnerHere())) && at(q)); if (q) { soloKey = q.note || 'fight'; actionMode = 'solo'; label = { cafe: '☕ Kafega kirish', flowers: '🌹 Gullarni ko‘rish', fight: '❄️ Qorbo‘ronni sinash', carousel: '🎡 Charxpalakka chiqish' }[soloKey]; } }
     }
     nearPhoto = null;
     if (!actionMode && !fight) for (const g of gallery) if (Math.hypot(me.pos.x - g.pos.x, me.pos.z - g.pos.z) < 3.2) { nearPhoto = g; actionMode = 'photo'; label = '🖼 Rasmni ko‘rish'; break; }
@@ -2108,6 +2111,8 @@ function loop() {
       }
       other.heading = angLerp(other.heading, other.netH, Math.min(1, dt * 10));
       other.moving = Math.hypot(other.net.x - other.pos.x, other.net.z - other.pos.z) > .12 || (other.netM && now - other.netT < 500);
+    } else if (fight && fight.solo) {   // yigitning yolg'iz sinovi: Saida o'rnida kompyuter
+      other.root.visible = true; other.pos.set(Math.sin(t * .9) * 3.2, 0, -72 + Math.sin(t * .6) * 1.5); other.moving = true; other.heading = Math.cos(t * .9) > 0 ? Math.PI / 2 : -Math.PI / 2;
     } else if (ROLE === 'her' && FREE && fight) {   // zaxira rejim: qorbo'ronda kompyuter
       const ax = Math.sin(t * .9) * 3.2; other.pos.set(ax, 0, -80 + Math.sin(t * .6) * 1.5); other.moving = true; other.heading = Math.cos(t * .9) > 0 ? Math.PI / 2 : -Math.PI / 2;
     } else if (ROLE === 'her' && FREE) {
