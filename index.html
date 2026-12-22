@@ -51,7 +51,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1c1424;font-family:Nu
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:24px;z-index:10;opacity:0;pointer-events:none;transition:opacity .6s ease}
 .screen.on{opacity:1;pointer-events:auto}
-.veil{background:radial-gradient(ellipse at center,rgba(255,214,180,.18),rgba(40,18,40,.6));backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.veil{background:radial-gradient(ellipse at center,rgba(255,214,180,.18),rgba(40,18,40,.6))}
 .bottom{justify-content:flex-end;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .fh{font-size:28px!important}
 #finalCard{padding:18px 20px 16px}
@@ -115,7 +115,7 @@ h1.serif{font-size:36px;margin:8px 0 2px;line-height:1.05;font-weight:600}
 #quest{position:absolute;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(255,250,243,.94);padding:9px 18px 9px 10px;border-radius:999px;font-weight:800;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.2);display:flex;gap:9px;align-items:center;white-space:nowrap;transition:transform .3s}
 #quest .dot{width:24px;height:24px;border-radius:50%;background:var(--rose);color:#fff;display:grid;place-items:center;font-size:12px}
 #quest.pop{transform:translateX(-50%) scale(1.1)}
-#joy{position:absolute;left:calc(22px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);pointer-events:auto;touch-action:none}
+#joy{position:absolute;left:calc(22px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.55);pointer-events:auto;touch-action:none}
 #hud:not(.play) #joy{opacity:0;pointer-events:none}
 #knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 4px 12px rgba(0,0,0,.25);display:grid;place-items:center;color:var(--rose);font-size:20px}
 #action{position:absolute;right:calc(20px + env(safe-area-inset-right));bottom:calc(48px + env(safe-area-inset-bottom));transform:scale(.7);opacity:0;pointer-events:none;transition:.25s;font-size:16px;padding:15px 22px}
@@ -459,7 +459,9 @@ const pick = a => a[Math.floor(rnd() * a.length)];
 
 /* ---------- renderer ---------- */
 const renderer = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const PR_MAX = Math.min(devicePixelRatio, matchMedia('(pointer:coarse)').matches ? 1.6 : 2);
+let pr = Math.min(PR_MAX, (+LS.get('tk_pr') || PR_MAX) + .2);
+renderer.setPixelRatio(pr);
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -483,7 +485,7 @@ function canvasTex(w, h, draw, repeat) {
   return t;
 }
 function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .85, ...o });
+const std = (c, o = {}) => new THREE.MeshLambertMaterial((({ roughness, metalness, ...r }) => ({ color: c, ...r }))(o));
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* ---------- osmon ---------- */
@@ -1115,7 +1117,7 @@ const snow = (() => {
   m.frustumCulled = false; scene.add(m); return m;
 })();
 function updateSnow(dt, t) {
-  const n = 650 + Math.round(550 * magic); snow.geometry.setDrawRange(0, n);
+  const n = Math.round((650 + 550 * magic) * (lite ? .4 : 1)); snow.geometry.setDrawRange(0, n);
   const a = snow.geometry.attributes.position.array, c = camera.position;
   for (let i = 0; i < n; i++) {
     const k = i * 3; a[k + 1] -= snowV[i] * dt; a[k] += Math.sin(t * .8 + i) * .25 * dt;
@@ -1174,7 +1176,7 @@ function updateDrones(dt) {
 /* ---------- tug'ilgan kun torti ---------- */
 const cake = new THREE.Group(); cake.position.set(0, 3, -140.5); cake.visible = false; world.add(cake);
 const flames = [];
-const cakeLight = new THREE.PointLight('#ffc070', 0, 5, 1.6); cakeLight.position.set(0, 1.6, .3); cake.add(cakeLight);
+const cakeLight = { set intensity(v) { if (v) { cake.add(meLight); meLight.position.set(0, 1.6, .3); } else { me.root.add(meLight); meLight.position.set(0, 2.6, 2.2); } } };
 {
   const top = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, .05, 28), std('#f4f1ec', { roughness: .4 })); top.position.y = .78; cake.add(top);
   const cloth = new THREE.Mesh(new THREE.CylinderGeometry(.62, .68, .35, 28, 1, true), std('#e7a1ae', { side: THREE.DoubleSide })); cloth.position.y = .62; cake.add(cloth);
@@ -1236,13 +1238,17 @@ function footprints(a) {
 /* ---------- mushaklar ---------- */
 const bursts = [];
 const FW_COLS = ['#ff6b8b', '#ffd36b', '#ffffff', '#9fd0ff', '#ff9a5c', '#d59bff'];
+const fwPool = [];
+function newBurst() {
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(450), 3));
+  const p = new THREE.Points(g, new THREE.PointsMaterial({ size: 2.4, map: sparkTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); p.frustumCulled = false; p.visible = false; scene.add(p); return p;
+}
+for (let i = 0; i < 6; i++) fwPool.push(newBurst());
 function firework() {
   const n = 150, pos = new Float32Array(n * 3), vel = [];
   const c = V3(rr(-55, 55), rr(40, 78), rr(-235, -190));
   for (let i = 0; i < n; i++) { pos.set([c.x, c.y, c.z], i * 3); vel.push(V3(rnd() - .5, rnd() - .5, rnd() - .5).normalize().multiplyScalar(rr(10, 15))); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const m = new THREE.PointsMaterial({ size: 2.4, map: sparkTex, color: pick(FW_COLS), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
-  const p = new THREE.Points(g, m); scene.add(p); bursts.push({ p, vel, life: 0 });
+  const p = fwPool.pop() || newBurst(); p.geometry.attributes.position.array.set(pos); p.geometry.attributes.position.needsUpdate = true; p.material.color.set(pick(FW_COLS)); p.material.opacity = 1; p.visible = true; bursts.push({ p, vel, life: 0 });
 }
 function updateFireworks(dt) {
   for (let i = bursts.length - 1; i >= 0; i--) {
@@ -1250,7 +1256,7 @@ function updateFireworks(dt) {
     const a = b.p.geometry.attributes.position;
     for (let k = 0; k < b.vel.length; k++) { const v = b.vel[k]; v.y -= 5 * dt; v.multiplyScalar(1 - 1.1 * dt); a.array[k * 3] += v.x * dt; a.array[k * 3 + 1] += v.y * dt; a.array[k * 3 + 2] += v.z * dt; }
     a.needsUpdate = true; b.p.material.opacity = Math.max(0, 1 - b.life / 2.6);
-    if (b.life > 2.6) { scene.remove(b.p); b.p.geometry.dispose(); b.p.material.dispose(); bursts.splice(i, 1); }
+    if (b.life > 2.6) { b.p.visible = false; fwPool.push(b.p); bursts.splice(i, 1); }
   }
 }
 
@@ -1497,6 +1503,7 @@ function resume() { state = 'play'; $('#hud').classList.add('play'); }
 $('#action').onclick = () => {
   if (state !== 'play' || !$('#action').classList.contains('on')) return;
   if (actionMode === 'photo' && nearPhoto) { openPhoto(nearPhoto); return; }
+  if (actionMode === 'near') { if (other.net) goToHer(); return; }
   if (ROLE !== 'her' || actionMode !== 'quest') return; const q = QUESTS[quest];
   if (q.fight) { send({ t: 'ev', k: 'fight' }); startFight(); return; }
   if (q.note === 'cafe') showNote('cafe', () => { resume(); setQuest(1); sendHB(); toast('Keyingi manzil — gullar 🌷'); });
@@ -1575,7 +1582,7 @@ function updateFight(now) {
 $('#snowBtn').addEventListener('pointerdown', e => { e.preventDefault(); myThrow(); });
 
 /* birga yurish: sherik bo'lmasa yurilmaydi, bo'lsa ham undan uzoqlashib bo'lmaydi */
-const TETHER = 7;
+const TETHER = 12;   // qiz yigitdan shuncha uzoqlasha oladi; yigit erkin
 let nagT = 0;
 function nag(t) { const n = performance.now(); if (n - nagT > 4500) { nagT = n; toast(t, 3000); } }
 const mateName = ROLE === 'her' ? C.fromName : C.toName;
@@ -1583,13 +1590,16 @@ const mateDist = () => Math.hypot(me.pos.x - other.pos.x, me.pos.z - other.pos.z
 const together = () => partnerHere() ? mateDist() < 5 : FREE && ROLE === 'her';
 function keepTogether(ox, oz) {
   if (fight) { const [a, b] = ROLE === 'her' ? [-75, -69] : [-82.5, -77]; me.pos.z = Math.min(b, Math.max(a, me.pos.z)); me.pos.x = Math.max(-4.8, Math.min(4.8, me.pos.x)); }
+  if (ROLE === 'him' || fight) return;
   if (partnerHere()) {
     const d = mateDist(), was = Math.hypot(ox - other.pos.x, oz - other.pos.z);
-    if (!fight && d > TETHER && d > was) { me.pos.x = ox; me.pos.z = oz; nag(`Birga yuramiz 💞 ${mateName}ni kutib ol`); }
+    if (d > TETHER && d > was) {   // keskin to'xtamaydi: aylana bo'ylab sirg'alib yuradi
+      const k = Math.max(TETHER, was) / d; me.pos.x = other.pos.x + (me.pos.x - other.pos.x) * k; me.pos.z = other.pos.z + (me.pos.z - other.pos.z) * k; collide(me.pos);
+      nag(`Birga yuramiz 💞 ${mateName}ning yoniga bor`);
+    }
     return;
   }
-  if (FREE && ROLE === 'her') return;
-  if (ROLE === 'him' && oz >= -4) { me.pos.z = Math.max(-4, me.pos.z); if (me.pos.z === -4) nag(`${mateName}ni shu yerda kutib ol 💗`); return; }
+  if (FREE) return;
   me.pos.x = ox; me.pos.z = oz; nag(`${mateName}siz yurib bo‘lmaydi 💞 Bir oz kutamiz`);
 }
 
@@ -1663,7 +1673,7 @@ function easel(slot, item, tex) {
     pl.position.set(0, 1.0, .14); g.add(pl);
   }
   const hp = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true })); hp.scale.setScalar(.28); hp.position.set(0, cy + h / 2 + .25, .05); g.add(hp);
-  OBST.push([V3(x, 0, z), .75]);
+  bake(g); OBST.push([V3(x, 0, z), .75]);
   gallery.push({ group: g, pos: V3(x, 0, z), item, src: item.src });
 }
 function clearGallery() { for (const g of gallery) world.remove(g.group); gallery.length = 0; OBST.length = 0; }
@@ -1919,7 +1929,7 @@ function himEnding() {
 function himOnNet(o) {
   if (o.t === 'hb') {
     const prev = NET.stage; NET.stage = o.st; NET.herState = o;
-    if (prev !== o.st) updatePartnerPill();
+    if (prev !== o.st) { updatePartnerPill(); if (o.st === 'paris' && prev !== 'final' && prev !== 'dance') joinHer = true; }
     applyHerState(o);
   }
   if (o.t !== 'ev') return;
@@ -1994,21 +2004,33 @@ function animateActor(a, mate, dt) {
 const clock = new THREE.Clock();
 let lastDraw = 0, lastSend = 0, lastSent = V3(0, 0, 0);
 /* sekin telefonda tasvir aniqligini kamaytirib, harakatni silliq ushlaydi */
-let pfN = 0, pfT = 0, pfL = 0, pr = Math.min(devicePixelRatio, 2);
+const pfD = []; let pfT = 0, pfL = 0, lite = false, soft = false, prTry = null, prStop = 1e9;
 function perfTick(now) {
-  if (now - pfL > 1500 || document.hidden || now < 8000) { pfN = 0; pfT = now; } pfL = now; pfN++;
-  if (now - pfT > 2500) { const fps = pfN / (now - pfT) * 1000; if (fps < 27 && pr > 1) { pr = Math.max(1, pr - .35); renderer.setPixelRatio(pr); } pfN = 0; pfT = now; }
+  if (now - pfL > 1500 || document.hidden || soft || state === 'intro') { pfD.length = 0; pfT = now; } else pfD.push(now - pfL); pfL = now;
+  if (now - pfT > 1500) {
+    if (pfD.length < 8) { pfT = now; return; }
+    pfD.sort((a, b) => a - b); const fps = 1000 / pfD[pfD.length >> 1]; pfD.length = 0; pfT = now;   // o'rtacha emas, mediana: bitta uzilish aldamaydi
+    if (prTry) {   // pasaytirish foyda bermadimi? demak telefon o'zi 30 kadrda cheklangan: tiniqlikni qaytaramiz
+      if (fps < prTry.fps * 1.12) { pr = prTry.pr; renderer.setPixelRatio(pr); prStop = fps * .75; } else LS.set('tk_pr', pr.toFixed(2));
+      prTry = null;
+    } else if (fps < 42 && fps < prStop && pr > .8) { prTry = { fps, pr }; pr = Math.max(.8, pr - (fps < 25 ? .5 : .3)); renderer.setPixelRatio(pr); }
+    else if (fps < 24) lite = true;   // eng sekin telefonda qor siyraklashadi
+  }
+}
+let joinHer = true;
+function goToHer() {
+  me.pos.set(other.net.x - .7, other.net.y, other.net.z); other.pos.copy(other.net);
+  camera.position.set(0, me.pos.y + 3.5, me.pos.z + 7.2); camLook.set(0, me.pos.y + 1.2, me.pos.z - 4);
 }
 function loop() {
   if (window.paused3D) { clock.getDelta(); requestAnimationFrame(loop); return; }
-  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime, now = performance.now();
+  const dt = Math.min(clock.getDelta(), .1), t = clock.elapsedTime, now = performance.now();
   perfTick(now);
   me.moving = false;
-  if (NET.online && now - NET.lastSeen > 7000) { NET.online = false; NET.pin = false; other.net = null; updatePartnerPill(); }
+  if (NET.online && now - NET.lastSeen > 12000) { NET.online = false; NET.pin = false; other.net = null; updatePartnerPill(); }
 
-  if (state === 'play' && ROLE === 'him' && partnerHere() && other.net && !fight && mateDist() > 11) {   // sahifa yangilangan bo'lsa, uning yoniga qaytadi
-    me.pos.set(other.net.x - .7, other.net.y, other.net.z); camera.position.set(0, me.pos.y + 3.5, me.pos.z + 7.2); camLook.set(0, me.pos.y + 1.2, me.pos.z - 4);
-  }
+  // u endi kirganda (yoki sahifa yangilanganda) bir marta uning yoniga o'tadi, keyin erkin yuradi
+  if (joinHer && state === 'play' && ROLE === 'him' && partnerHere() && other.net && !fight) { joinHer = false; if (mateDist() > 11) goToHer(); }
   updateFight(now);
   if (state === 'play') {
     let ix = jv.x + ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0);
@@ -2033,16 +2055,21 @@ function loop() {
     }
     nearPhoto = null;
     if (!actionMode && !fight) for (const g of gallery) if (Math.hypot(me.pos.x - g.pos.x, me.pos.z - g.pos.z) < 3.2) { nearPhoto = g; actionMode = 'photo'; label = '🖼 Rasmni ko‘rish'; break; }
-    if (label) { if (btn.textContent !== label) btn.textContent = label; btn.classList.add('on'); } else btn.classList.remove('on');
+    if (!label && ROLE === 'him' && !fight && partnerHere() && other.net && mateDist() > 12) { actionMode = 'near'; label = `💚 ${C.toName}ning yoniga`; }
+    if (label) { if (btn.textContent !== label) btn.textContent = label; if (!btn.classList.contains('on')) btn.classList.add('on'); } else if (btn.classList.contains('on')) btn.classList.remove('on');
   }
 
   // sherik: onlayn bo'lsa tarmoqdan, bo'lmasa (qizda) yonida yuradi
   if (!ride && !finalOn) {
     if (partnerHere() && other.net) {
       other.root.visible = other.seen = true;
-      if (other.pos.distanceTo(other.net) > 9) other.pos.copy(other.net); else other.pos.lerp(other.net, Math.min(1, dt * 10));
+      if (other.pos.distanceTo(other.net) > 9) other.pos.copy(other.net); else {
+        const lead = other.netM ? Math.min(.18, (now - other.netT) / 1000) * 4.6 : 0, nx = other.net.x + Math.sin(other.netH) * lead, nz = other.net.z + Math.cos(other.netH) * lead;   // xabarlar orasida yurishni davom ettiradi
+        const dx = nx - other.pos.x, dz = nz - other.pos.z, d = Math.hypot(dx, dz), st = Math.min(d, dt * Math.max(4.8, d * 6)); if (d > .001) { other.pos.x += dx / d * st; other.pos.z += dz / d * st; }
+        other.pos.y += (other.net.y - other.pos.y) * Math.min(1, dt * 10);
+      }
       other.heading = angLerp(other.heading, other.netH, Math.min(1, dt * 10));
-      other.moving = other.net.distanceTo(other.pos) > .03 || (other.netM && now - other.netT < 400);
+      other.moving = Math.hypot(other.net.x - other.pos.x, other.net.z - other.pos.z) > .12 || (other.netM && now - other.netT < 500);
     } else if (ROLE === 'her' && FREE && fight) {   // zaxira rejim: qorbo'ronda kompyuter
       const ax = Math.sin(t * .9) * 3.2; other.pos.set(ax, 0, -80 + Math.sin(t * .6) * 1.5); other.moving = true; other.heading = Math.cos(t * .9) > 0 ? Math.PI / 2 : -Math.PI / 2;
     } else if (ROLE === 'her' && FREE) {
@@ -2066,7 +2093,7 @@ function loop() {
   { const b = Math.sin(t * 3.2); wheelLights[0].material.opacity = .7 + b * .3; wheelLights[1].material.opacity = .7 - b * .3; wheelLights[2].material.opacity = .8 + Math.sin(t * 2) * .2; }
   if (magicOn && !ride) cityK = 1;
   cityGlow.geometry.setDrawRange(0, Math.round(cityGlow.userData.n * cityK));
-  for (const m of roadGlow) m.opacity = .75 * cityK; cityMat.emissiveIntensity = .8 + .9 * cityK;
+  for (const m of roadGlow) { m.opacity = .75 * cityK; m.visible = !!ride || finalOn || state === 'arrive' || me.pos.y > .5; } cityMat.emissiveIntensity = .8 + .9 * cityK;
   for (const l of labels) { const o = l.material.opacity += ((ride && ride.top && state !== 'note' ? .95 : 0) - l.material.opacity) * Math.min(1, dt * 1.6); l.visible = o > .02; }
   if (finalOn) { A.her.moving = A.him.moving = false; other.root.visible = ROLE === 'her' || NET.online; }
   animateActor(A.her, A.him, dt); animateActor(A.him, A.her, dt);
@@ -2109,16 +2136,29 @@ function loop() {
   updateFireworks(dt); updateSnow(dt, t); updateDrones(dt); updateBalls(dt);
   sparkles.material.opacity = (state === 'arrive' ? .9 : .12 + .88 * magic) * (DR.on ? .3 : 1);
 
-  // xira fon ortida 3D sekinroq chiziladi: blur telefonga eng og'ir ish
-  if (!document.querySelector('.veil.on, #dreamScr.on') || now - lastDraw > 140) { lastDraw = now; renderer.render(scene, camera); }
+  // oyna ochiq paytda orqa fon past aniqlikda chiziladi: o'zi xira ko'rinadi, telefonni qiynamaydi
+  const veil = !!document.querySelector('.veil.on'), dream = $('#dreamScr').classList.contains('on');
+  if (veil !== soft) { soft = veil; renderer.setPixelRatio(soft ? .28 : pr); lastDraw = 0; }
+  if ((!veil && !dream) || now - lastDraw > (dream ? 140 : 30)) { lastDraw = now; renderer.render(scene, camera); }
   requestAnimationFrame(loop);
 }
 camera.position.set(0, 2.6, 7.2); camLook.set(0, 1.3, 2);
 document.fonts.load('800 130px Nunito').catch(() => { });
 /* tezlik: qo'zg'almas bo'laklar material bo'yicha bitta jismga birlashtiriladi (telefon uchun muhim) */
 const LIVE_MATS = new Set([lampHeadMat, ...facadeMats]);
-function matKey(m) { return LIVE_MATS.has(m) || m.map || m.emissiveMap || m.type !== 'MeshStandardMaterial' ? m.uuid : [m.color.getHex(), m.emissive.getHex(), m.emissiveIntensity, m.roughness, m.metalness, m.flatShading, m.side, m.transparent, m.opacity].join(); }
-function bake(root, skip = []) {
+function matKey(m) { return LIVE_MATS.has(m) || m.map || m.emissiveMap || m.type !== 'MeshLambertMaterial' ? m.uuid : [m.color.getHex(), m.emissive.getHex(), m.emissiveIntensity, m.flatShading, m.side, m.transparent, m.opacity].join(); }
+/* bir rangli hamma bo'laklar bitta materialga: rangi va o'z yorug'i nuqtalarning o'zida saqlanadi */
+const solidMat = side => {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, side });
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = 'attribute vec3 aEm;\nvarying vec3 vEm;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvEm = aEm;');
+    sh.fragmentShader = 'varying vec3 vEm;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vEm;');
+  };
+  m.customProgramCacheKey = () => 'solid'; return m;
+};
+const SOLID = [solidMat(THREE.FrontSide), solidMat(THREE.DoubleSide)];
+const isSolid = m => m.type === 'MeshLambertMaterial' && !m.map && !m.emissiveMap && !m.transparent && !m.vertexColors && m.fog && m.side !== THREE.BackSide && !LIVE_MATS.has(m);
+function bake(root, skip = [], dbl = false) {
   root.updateMatrixWorld(true);
   const inv = root.matrixWorld.clone().invert(), M = new THREE.Matrix4(), N = new THREE.Matrix3(), v = V3(0, 0, 0), bins = new Map(), gone = [];
   (function walk(o) {
@@ -2127,13 +2167,19 @@ function bake(root, skip = []) {
       const g = o.geometry, P = g.attributes.position, Nn = g.attributes.normal, U = g.attributes.uv, ix = g.index, cnt = ix ? ix.count : P.count, multi = Array.isArray(o.material);
       M.multiplyMatrices(inv, o.matrixWorld); N.getNormalMatrix(M);
       for (const gr of multi ? g.groups : [{ start: 0, count: cnt, materialIndex: 0 }]) {
-        const m = multi ? o.material[gr.materialIndex] : o.material, k = matKey(m);
-        let b = bins.get(k); if (!b) bins.set(k, b = { m, p: [], n: [], u: [] });
+        const src = multi ? o.material[gr.materialIndex] : o.material, sol = isSolid(src), m = sol ? SOLID[dbl || src.side === THREE.DoubleSide ? 1 : 0] : src, k = sol ? m.uuid : matKey(m), e = src.emissive, ei = src.emissiveIntensity;
+        let b = bins.get(k); if (!b) bins.set(k, b = { m, p: [], n: [], u: [], c: [], e: [] });
+        const st = b.p.length;
         for (let i = gr.start; i < Math.min(cnt, gr.start + gr.count); i++) {
           const j = ix ? ix.getX(i) : i;
           v.fromBufferAttribute(P, j).applyMatrix4(M); b.p.push(v.x, v.y, v.z);
           v.fromBufferAttribute(Nn, j).applyMatrix3(N).normalize(); b.n.push(v.x, v.y, v.z);
           b.u.push(U ? U.getX(j) : 0, U ? U.getY(j) : 0);
+          if (sol) { b.c.push(src.color.r, src.color.g, src.color.b); b.e.push(e.r * ei, e.g * ei, e.b * ei); }
+        }
+        if (sol && src.flatShading) for (let q = st; q < b.p.length; q += 9) {   // qirrali ko'rinish saqlanadi
+          const p = b.p, ax = p[q + 3] - p[q], ay = p[q + 4] - p[q + 1], az = p[q + 5] - p[q + 2], bx = p[q + 6] - p[q], by = p[q + 7] - p[q + 1], bz = p[q + 8] - p[q + 2];
+          v.set(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx).normalize(); for (let w = 0; w < 9; w += 3) { b.n[q + w] = v.x; b.n[q + w + 1] = v.y; b.n[q + w + 2] = v.z; }
         }
       }
       gone.push(o);
@@ -2143,13 +2189,20 @@ function bake(root, skip = []) {
   for (const o of gone) if (o.parent) o.parent.remove(o);
   for (const b of bins.values()) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2));
+    if (b.c.length) { g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3)); g.setAttribute('aEm', new THREE.Float32BufferAttribute(b.e, 3)); }
     root.add(new THREE.Mesh(g, b.m));
   }
 }
-bake(wheel); bake(wheelFix); for (const g of gondolas) { bake(g.tub); bake(g.roof); } placeWheel(); bake(world, [cake]); for (const p of [her, him]) for (const k of ['legL', 'legR']) bake(p[k]);
+bake(wheel); bake(wheelFix); for (const g of gondolas) { bake(g.tub, [], true); bake(g.roof, [], true); } placeWheel(); bake(world, [cake]); bake(bouquet); for (const p of [her, him]) { for (const k of ['legL', 'legR', 'armL', 'armR']) bake(p[k], [bouquet]); bake(p.g, [p.legL, p.legR, p.armL, p.armR, p.hitCap]); }
 
 buildGallery(PACK.items || []);
 if (ROLE === 'him' && PACK.items && PACK.items.length) { const el = $('#galleryStatus'); el.style.display = 'block'; el.textContent = `🖼 Galereyada ${PACK.items.length} ta rasm bor`; }
+(function warmUp() {
+  const back = []; scene.traverse(o => { back.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
+  for (const m of roadGlow) m.visible = true;
+  renderer.setPixelRatio(.2); renderer.render(scene, camera); renderer.setPixelRatio(pr);
+  for (const [o, v, f] of back) { o.visible = v; o.frustumCulled = f; }
+})();
 loop();
 netInit();
 hide('#loader');
@@ -2159,7 +2212,7 @@ if (ROLE === 'her') {
   if (isOpen() && pr0 && pr0.q > 0 && pr0.q < 5 && Array.isArray(pr0.c)) { $('#contBtn').style.display = 'block'; $('#contBtn').onclick = () => continueProg(pr0); }
   show('#envScr'); sendHB();
 }
-else { $('#boyHello').textContent = C.fromName === 'Yigiting' ? 'Salom!' : `Salom, ${C.fromName}!`; $('#boyLead').textContent = `Sen yigitni boshqarasan. ${C.toName} sensiz yura olmaydi: ikkalangiz ham kirganingizda sayr boshlanadi.` + (isOpen() ? '' : ` Unda sovg‘a ${DAY_TXT} soat 00:00 da ochiladi (${countParts()[0]} kun ${countParts()[1]} soat qoldi).`); show('#boyScr'); updatePartnerPill(); }
+else { $('#boyHello').textContent = C.fromName === 'Yigiting' ? 'Salom!' : `Salom, ${C.fromName}!`; $('#boyLead').textContent = `Sen yigitni boshqarasan va istagan joyingda erkin yurasan. ${C.toName} esa sensiz yura olmaydi: uning sayri sen kirganingda boshlanadi.` + (isOpen() ? '' : ` Unda sovg‘a ${DAY_TXT} soat 00:00 da ochiladi (${countParts()[0]} kun ${countParts()[1]} soat qoldi).`); show('#boyScr'); updatePartnerPill(); }
 </script>
 </body>
 </html>
