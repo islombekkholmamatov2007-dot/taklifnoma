@@ -8,9 +8,8 @@
 <meta property="og:title" content="Senga sovg‘a bor 🎁">
 <meta property="og:description" content="Ochib ko‘r...">
 <meta name="theme-color" content="#2a1a2e">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex">
+<link href="lib/fonts.css" rel="stylesheet">
 
 <!-- ===================== SOZLAMALAR (shu yerni o'zgartiring) ===================== -->
 <script>
@@ -20,6 +19,7 @@ window.CONFIG = {
   fromCode: "TAS", fromCity: "Toshkent",
   toCode:   "PAR", toCity:   "Parij",
   date: "26-dekabr 🎂",
+  openAt: "2026-12-26T00:00:00+05:00",   // sovg'a shu vaqtda ochiladi (Toshkent vaqti)
   candles: 5,                   // tortdagi shamlar soni (masalan, yoshi)
   youtube: "rtOvBOTyX00",       // Christina Perri — A Thousand Years (rasmiy klip)
   room: "tk-2033997897b3",      // ikkovingizning maxfiy "xona"ngiz (o'zgartirmang)
@@ -29,6 +29,16 @@ window.CONFIG = {
     carousel: "Har aylanishda seni qaytadan tanlayman. Shu karusel hech to‘xtamasin 🎠",
     birthday: "Tug‘ilgan kuning muborak, {toName}! Sen dunyoga kelgan kun — mening eng sevimli bayramim. Har bir tilaging ro‘yobga chiqsin, men esa har birida yoningda bo‘lay 🎂"
   },
+  reasons: [                    // ko'chadagi 7 ta yurakcha ichidagi sabablar
+    "Kulishing butun kunimni yoritadi",
+    "Yoningda o‘zim bo‘la olaman",
+    "Jahling chiqqanda ham shirinsan 😄",
+    "Menga mendan ham ko‘proq ishonasan",
+    "Ovozingni eshitsam, charchog‘im chiqib ketadi",
+    "Kichik narsalardan ham xursand bo‘la olasan",
+    "Chunki sen — sensan 💗"
+  ],
+  sky: ["❤", "{toName}", "26 · 12", "Seni sevaman", "❤"],   // raqs paytida osmonda chiqadi
   wish:     "Tug‘ilgan kuning muborak, {toName}! 🎂",
   question: "Parijni men bilan haqiqatda ko‘rasanmi?",
   ending:   "Kelishdik! Bu hali boshlanishi xolos. Seni juda sevaman, {toName} ❤️"
@@ -64,6 +74,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1c1424;font-family:Nu
 .envelope.open .seal{opacity:0}
 .env-name{position:absolute;bottom:9%;left:0;right:0;text-align:center;font-family:Caveat,cursive;font-size:30px;color:#7a3442;z-index:1}
 .tap{margin-top:30px;color:#fff;letter-spacing:.28em;font-size:12px;font-weight:800;text-transform:uppercase;animation:pulse 1.8s infinite;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+
+/* sanoq (sovg'a ochilguncha) */
+#count{display:none;gap:10px;margin-top:26px}
+.locked #count{display:flex}
+#count div{background:rgba(255,250,243,.93);border-radius:14px;padding:10px 0 8px;width:66px;text-align:center;box-shadow:0 8px 20px rgba(40,10,30,.3)}
+#count b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:32px;line-height:1;color:var(--rose);font-variant-numeric:lining-nums tabular-nums}
+#count span{font-size:10px;font-weight:800;letter-spacing:.08em;color:#8d6f76}
+#teaser{display:none;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;color:#fff;font-size:20px;line-height:1.25;margin-top:20px;text-align:center;max-width:320px;min-height:50px;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.locked #teaser{display:block}
+.locked .tap{display:none}
+.envelope.shake{animation:shake .5s}
+#contBtn{display:none;margin-top:18px}
+#retryBtn{margin-top:18px;display:none}
+@keyframes shake{20%{transform:rotate(-4deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
 
 /* kartochka */
 .card{background:var(--paper);border-radius:20px;padding:26px 24px 22px;width:min(86vw,360px);text-align:center;box-shadow:0 20px 50px rgba(40,10,30,.38);position:relative;transform:translateY(18px) scale(.96);transition:transform .6s cubic-bezier(.2,.9,.3,1.2)}
@@ -137,6 +161,16 @@ h1.serif{font-size:36px;margin:8px 0 2px;line-height:1.05;font-weight:600}
 #heartBtn{position:absolute;right:calc(22px + env(safe-area-inset-right));bottom:calc(122px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:0;background:rgba(255,250,243,.92);font-size:24px;pointer-events:auto;box-shadow:0 6px 16px rgba(0,0,0,.25);cursor:pointer;transition:opacity .3s}
 #heartBtn:active{transform:scale(.9)}
 #hud:not(.play) #heartBtn{opacity:0;pointer-events:none}
+#hud.dance #partner{opacity:0}
+#hud.dance #heartBtn{opacity:1;pointer-events:auto}
+#rcount{position:absolute;top:calc(58px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));background:rgba(255,250,243,.94);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.18);transition:transform .3s,opacity .4s}
+#rcount.pop{transform:scale(1.25)}
+#hud:not(.play) #rcount{opacity:0}
+#danceBar{position:fixed;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));z-index:12;display:flex;gap:8px;justify-content:center;padding:0 16px;opacity:0;pointer-events:none;transition:opacity .6s}
+#danceBar.on{opacity:1;pointer-events:auto}
+#skyForm{display:flex;gap:8px;width:min(100%,380px);margin:0}
+#skyForm input{flex:1;min-width:0;border:0;border-radius:999px;padding:13px 18px;font:600 16px Nunito,sans-serif;background:rgba(255,250,243,.96);color:var(--ink);user-select:text;-webkit-user-select:text}
+#skyForm .btn{padding:12px 18px}
 #cakeScr .lead{font-size:17px;margin-top:6px}
 #cakeScr .card{padding:18px 20px 16px}
 .bday{font-family:Caveat,cursive;color:#fff;font-size:28px;margin-bottom:22px;text-shadow:0 2px 12px rgba(0,0,0,.45);text-align:center}
@@ -146,12 +180,18 @@ h1.serif{font-size:36px;margin:8px 0 2px;line-height:1.05;font-weight:600}
 .note{width:min(86vw,350px);background:#fbf6ee;border-radius:6px;padding:20px 24px 22px;box-shadow:0 22px 50px rgba(30,10,20,.45);transform:translateY(18px) rotate(-2deg);transition:transform .6s cubic-bezier(.2,.9,.3,1.2);text-align:center}
 .screen.on .note{transform:rotate(-1.5deg)}
 .note-heart{color:var(--rose);font-size:22px}
-.note p{font-family:Caveat,cursive;font-size:27px;line-height:34px;margin:4px 0 6px;color:#3b2a30;text-align:left;background:repeating-linear-gradient(transparent 0 33px,#eadfce 33px 34px)}
+.note p{white-space:pre-line;font-family:Caveat,cursive;font-size:27px;line-height:34px;margin:4px 0 6px;color:#3b2a30;text-align:left;background:repeating-linear-gradient(transparent 0 33px,#eadfce 33px 34px)}
 .sig{font-family:Caveat,cursive;font-size:24px;color:var(--rose);text-align:right;margin-bottom:14px}
 
 .photo-card{max-height:88vh;overflow:auto;touch-action:pan-y;text-align:left}
 .photo-card .eyebrow,.photo-card .lead{text-align:center}
 .photo-card .lead{font-size:17px}
+.photo-card details{background:#f3ebe1;border-radius:12px;margin-top:12px;padding:0 12px}
+.photo-card summary{padding:12px 0;font-weight:800;font-size:14px;cursor:pointer}
+.photo-card details[open]{padding-bottom:12px}
+#textForm label{display:block;font-size:12px;font-weight:800;color:#7d6a6e;margin-top:10px}
+#textForm input,#textForm textarea{width:100%;margin-top:4px;border:1px solid #e0d2c4;border-radius:10px;padding:9px 11px;font:600 16px/1.35 Nunito,sans-serif;color:var(--ink);background:#fff;resize:vertical;user-select:text;-webkit-user-select:text}
+#packWarn{display:none;background:#fde2e0;color:#8a1c14;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.45}
 label.btn{display:inline-block}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
 #photoStatus{margin-top:10px;font-size:13px;line-height:1.45;text-align:center;min-height:0}
@@ -189,7 +229,7 @@ label.btn{display:inline-block}
 <body>
 <canvas id="c"></canvas>
 
-<div id="loader" class="screen on"><div class="h">💌</div><div style="margin-top:10px">yuklanmoqda…</div></div>
+<div id="loader" class="screen on"><div class="h">💌</div><div id="loadMsg" style="margin-top:10px;text-align:center;max-width:300px;line-height:1.5">yuklanmoqda…</div><button class="btn primary" id="retryBtn">Qayta urinish</button></div>
 
 <!-- 1. Konvert -->
 <div id="envScr" class="screen veil">
@@ -201,6 +241,9 @@ label.btn{display:inline-block}
     <div class="env-name" id="envName"></div>
   </div>
   <div class="tap">ochish uchun bos</div>
+  <button class="btn ghost" id="contBtn">↪ Kelgan joyimdan davom etish</button>
+  <div id="count"><div><b id="cD">0</b><span>KUN</span></div><div><b id="cH">0</b><span>SOAT</span></div><div><b id="cM">0</b><span>DAQIQA</span></div><div><b id="cS">0</b><span>SONIYA</span></div></div>
+  <div id="teaser"></div>
 </div>
 
 <!-- 2. Taklifnoma -->
@@ -255,12 +298,19 @@ label.btn{display:inline-block}
   <div id="quest"><span class="dot">♥</span><span id="questText"></span></div>
   <div id="toast"></div>
   <div id="partner"></div>
+  <div id="rcount">💗 0/7</div>
   <div id="hint"></div>
   <button id="heartBtn" aria-label="Yurakcha">💗</button>
   <div id="joy"><div id="knob">♥</div></div>
   <button class="btn primary" id="action"></button>
 </div>
 <div id="music" class="pre"><button id="musicToggle" aria-label="Musiqa">🎵</button><div id="musicTip">Qo‘shiqni yoqish uchun videoni bos ▶</div><div id="ytWrap"><div id="yt"></div></div></div>
+
+<!-- Raqs paytidagi pastki qator -->
+<div id="danceBar">
+  <button class="btn primary" id="danceNext" style="display:none">Davom etish 💗</button>
+  <form id="skyForm" style="display:none" autocomplete="off"><input id="skyInput" maxlength="24" placeholder="Osmonga yoz…" enterkeyhint="send"><button class="btn primary">✨</button></form>
+</div>
 
 <!-- Xat -->
 <div id="noteScr" class="screen veil">
@@ -278,7 +328,8 @@ label.btn{display:inline-block}
     <div class="eyebrow">Yigit uchun kirish</div>
     <h1 class="serif" id="boyHello"></h1>
     <p class="lead" id="boyLead"></p>
-    <div class="btnrow"><button class="btn ghost" id="boyPhotos">📷 Rasmlarimiz</button><button class="btn primary" id="boyGo">Parijga kirish 💚</button></div>
+    <div class="btnrow"><button class="btn ghost" id="boyPhotos">🎁 Sovg‘ani tayyorlash</button><button class="btn primary" id="boyGo">Parijga kirish 💚</button></div>
+    <div class="step center" id="boyLive"></div>
     <div class="step center" id="galleryStatus" style="display:none"></div>
   </div>
 </div>
@@ -286,8 +337,11 @@ label.btn{display:inline-block}
 <!-- Rasmlarni joylash (faqat yigit) -->
 <div id="photoScr" class="screen veil">
   <div class="card photo-card">
-    <div class="eyebrow">Rasmlarimiz galereyasi</div>
-    <p class="lead">10 tagacha rasm tanla. Ular Parij ko‘chasida molbertlarda turadi. Rasmlar shifrlanadi: ularni faqat maxfiy havolasi bor ikkovingiz ko‘ra olasiz.</p>
+    <div class="eyebrow">Sovg‘ani tayyorlash</div>
+    <p class="lead">Ismlar, xatlar va rasmlar birga shifrlanadi. Ularni faqat maxfiy havolasi bor ikkovingiz ko‘ra olasiz.</p>
+    <div id="packWarn"></div>
+    <details open><summary>✍️ Ismlar va xatlar</summary><div id="textForm"></div></details>
+    <p class="lead" style="margin-top:16px">📷 Rasmlar (10 tagacha), ko‘chadagi molbertlarda turadi</p>
     <div id="inappWarn">⚠️ Havola Telegram, Instagram yoki boshqa ilova ichida ochilgan. Bunday oynada galereyadan rasm ko‘pincha kelmaydi. Yuqoridagi <b>⋮</b> yoki <b>…</b> tugmasini bosib, <b>«Brauzerda ochish»</b> (Chrome yoki Safari) ni tanlang.</div>
     <div class="btnrow" style="margin-top:12px"><label class="btn ghost" for="photoInput">📷 Rasmlarni tanlash</label><label class="btn ghost" for="photoOne">➕ Bittadan qo‘shish</label></div>
     <input type="file" id="photoInput" class="vh" accept="image/*" multiple>
@@ -296,12 +350,13 @@ label.btn{display:inline-block}
     <div id="photoList"></div>
     <div class="btnrow"><button class="btn ghost" id="photoClose">Yopish</button><button class="btn primary" id="photoSave" disabled>Shifrlash 🔒</button></div>
     <div id="photoDone" style="display:none">
-      <div class="step"><b>1.</b> <code>rasmlar.enc</code> fayli kompyuteringizga yuklab olindi. Ichidagi rasmlar shifrlangan, kalitsiz uni hech kim ocha olmaydi.
+      <div class="step"><b>1.</b> <code>rasmlar.enc</code> fayli yuklab olindi. Ichidagi xat va rasmlar shifrlangan, kalitsiz uni hech kim ocha olmaydi.
         <div class="lnk"><button class="btn ghost" id="dlAgain">⬇ Qayta yuklab olish</button></div></div>
       <div class="step"><b>2.</b> Shu faylni GitHub'dagi <i>taklifnoma</i> repongizga yuklang: sahifa ochilganda faylni sudrab tashlang va <i>Commit changes</i> ni bosing. 1–2 daqiqadan keyin u saytda paydo bo‘ladi.
         <div class="lnk"><a class="btn primary" id="ghUpload" target="_blank" rel="noopener">GitHub'ni ochish ↗</a></div></div>
-      <div class="step"><b>3.</b> Endi faqat shu <b>yangi</b> havolalardan foydalaning. Maxfiy kalit havolaning <code>#</code> belgisidan keyingi qismida, u hech qayerga yuborilmaydi. Havolalarni boshqa hech kimga bermang.
+      <div class="step"><b>3.</b> Endi faqat shu havolalardan foydalaning. Maxfiy kalit havolaning <code>#</code> belgisidan keyingi qismida, u hech qayerga yuborilmaydi. Havolalarni boshqa hech kimga bermang.
         <div style="margin-top:8px">💗 Uning havolasi:</div><div class="lnk"><input id="herLink" readonly><button class="btn ghost" data-copy="herLink">Nusxa</button></div>
+        <div style="margin-top:8px">🧪 Sinov havolasi (uning tomonini sanoqni kutmasdan ko‘rish, faqat o‘zingiz uchun):</div><div class="lnk"><input id="testLink" readonly><button class="btn ghost" data-copy="testLink">Nusxa</button></div>
         <div style="margin-top:8px">💚 Sizning havolangiz:</div><div class="lnk"><input id="hisLink" readonly><button class="btn ghost" data-copy="hisLink">Nusxa</button></div></div>
     </div>
   </div>
@@ -335,19 +390,102 @@ label.btn{display:inline-block}
   <button class="btn ghost" id="lettersClose" style="margin-top:8px">Yopish</button>
 </div>
 
-<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js" defer></script>
+<script src="lib/mqtt.min.js" defer></script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from './lib/three.module.min.js';
 
 const C = window.CONFIG;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fill = s => String(s).replace(/\{(\w+)\}/g, (m, k) => C[k] ?? m);
 
+/* ---------- rol va maxfiy kalit (havolaning # qismida) ---------- */
+const HASH = {}; location.hash.slice(1).split('&').forEach(t => { const i = t.indexOf('='); if (t) HASH[i < 0 ? t : t.slice(0, i)] = i < 0 ? '1' : t.slice(i + 1); });
+const ROLE = HASH.yigit ? 'him' : 'her';
+const OTHER = ROLE === 'her' ? 'him' : 'her';
+const TEST = !!HASH.sinov;   // sinov havolasi: sanoqsiz ochiladi
+addEventListener('hashchange', () => location.reload());
+const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } }, del: k => { try { localStorage.removeItem(k); } catch (e) { } } };
+
+/* shifrlash: AES-GCM */
+const b64u = { enc: a => { let r = ''; for (const c of a) r += String.fromCharCode(c); return btoa(r).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }, dec: s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)) };
+let KEY = HASH.k || (ROLE === 'him' ? LS.get('tk_key') : '') || '';
+const aesKey = k => crypto.subtle.importKey('raw', b64u.dec(k), 'AES-GCM', false, ['encrypt', 'decrypt']);
+async function seal(obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aesKey(KEY), new TextEncoder().encode(JSON.stringify(obj))));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return out;
+}
+async function unseal(buf) {
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, await aesKey(KEY), buf.slice(12));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+const pause = ms => new Promise(r => setTimeout(r, ms));
+
+/* xatlar va rasmlar paketi. st: ok | none (fayl yo'q) | nokey | bad (kalit mos emas) | net */
+async function loadPack() {
+  if (!window.crypto || !crypto.subtle) return { st: 'none' };
+  if (!KEY && ROLE === 'her') return { st: 'nokey' };
+  let buf = null, st = 'net';
+  for (let i = 0; i < 3 && !buf; i++) {
+    try {
+      const r = await fetch('rasmlar.enc?t=' + Date.now(), { cache: 'no-store', method: KEY ? 'GET' : 'HEAD' });
+      if (r.status === 404) return { st: 'none' };
+      if (r.ok) { if (!KEY) return { st: 'nokey' }; buf = new Uint8Array(await r.arrayBuffer()); }
+    } catch (e) { }
+    if (!buf) await pause(900 * (i + 1));
+  }
+  if (!buf) return { st };
+  try { const d = await unseal(buf); return { st: 'ok', items: Array.isArray(d.items) ? d.items : [], text: d.text || null }; }
+  catch (e) { return { st: 'bad' }; }
+}
+
+/* aniq vaqt: telefon soati noto'g'ri bo'lsa ham server vaqti olinadi */
+let tOff = 0;
+async function syncClock() {
+  try {
+    const a = Date.now(), r = await fetch('index.html?t=' + a, { method: 'HEAD', cache: 'no-store' }), d = Date.parse(r.headers.get('date'));
+    if (d) tOff = d - (a + Date.now()) / 2;
+  } catch (e) { }
+}
+const nowS = () => Date.now() + tOff;
+const OPEN_AT = Date.parse(C.openAt) || 0;
+const isOpen = () => TEST || nowS() >= OPEN_AT;
+
+const [PACK] = await Promise.all([loadPack(), Promise.race([syncClock(), pause(5000)])]);
+$('#retryBtn').onclick = () => location.reload();
+if (ROLE === 'her' && KEY && (PACK.st === 'net' || PACK.st === 'bad')) {
+  // noto'g'ri ismlar bilan ochilgandan ko'ra, qayta urinish yaxshiroq
+  $('#loadMsg').textContent = PACK.st === 'net' ? 'Internet sekin yoki uzilib qoldi. Bir ozdan keyin qayta urinib ko‘r 💗' : 'Havola to‘liq ko‘chirilmaganga o‘xshaydi. Uni boshidan oxirigacha qayta ochib ko‘r 💗';
+  $('#retryBtn').style.display = 'block';
+  await new Promise(() => { });
+}
+
+/* shaxsiy matnlar: [yo'l, nomi, turi] */
+const FIELDS = [
+  ['fromName', 'Sizning ismingiz', 'line'], ['toName', 'Uning ismi', 'line'], ['candles', 'Necha yoshga to‘ladi (shamlar soni)', 'num'],
+  ['notes.cafe', '☕ Kafedagi xat', 'text'], ['notes.flowers', '🌹 Gullar yonidagi xat', 'text'], ['notes.carousel', '🎠 Karuseldagi xat', 'text'], ['notes.birthday', '🎂 Tug‘ilgan kun xati', 'text'],
+  ['reasons', '💗 Uni nega sevasiz: 7 ta sabab (har qatorda bittadan)', 'list'], ['sky', '✨ Raqs paytida osmonda chiqadigan so‘zlar (har qatorda bittadan)', 'list'],
+  ['question', 'Oxirgi savol', 'text'], ['ending', '«Ha» degandan keyingi gap', 'text']
+];
+const getP = (o, k) => k.split('.').reduce((a, b) => a == null ? a : a[b], o);
+const setP = (o, k, v) => { const a = k.split('.'), l = a.pop(); a.reduce((x, b) => x[b] = x[b] || {}, o)[l] = v; };
+function applyText(t) {
+  if (!t) return;
+  for (const [k, , type] of FIELDS) {
+    const v = getP(t, k); if (v == null) continue;
+    if (type === 'list') { const a = Array.isArray(v) ? v.map(x => String(x).trim()).filter(Boolean) : []; if (a.length) setP(C, k, a); }
+    else if (type === 'num') { if (+v > 0) setP(C, k, Math.min(30, Math.round(+v))); }
+    else if (String(v).trim()) setP(C, k, String(v).trim());
+  }
+}
+applyText(PACK.text);
+
 /* ---------- matnlar ---------- */
 $('#envName').textContent = C.toName + ' uchun';
 $('#inviteLead').textContent = C.fromName + ' senga tug‘ilgan kuning uchun Parijda uchrashuv sovg‘a qildi.';
-$('#bdayLine').textContent = '🎂 ' + C.date.replace(/\s*🎂/, '') + ' — bu kun faqat sen uchun';
+const BDAY_LINE = '🎂 ' + C.date.replace(/\s*🎂/, '') + ' — bu kun faqat sen uchun';
+$('#bdayLine').textContent = BDAY_LINE;
 $('#cakeTitle').textContent = fill(C.wish);
 $('#tFromCode').textContent = C.fromCode; $('#tFromCity').textContent = C.fromCity;
 $('#tToCode').textContent = C.toCode;     $('#tToCity').textContent = C.toCity;
@@ -746,9 +884,6 @@ function person({ hair, top, bottom, shoes, female }) {
   return { g, legL, legR, armL, armR };
 }
 /* ---------- rollar: qiz (asosiy havola) yoki yigit (#yigit) ---------- */
-const HASH = {}; location.hash.slice(1).split('&').forEach(t => { const i = t.indexOf('='); if (t) HASH[i < 0 ? t : t.slice(0, i)] = i < 0 ? '1' : decodeURIComponent(t.slice(i + 1)); });
-const ROLE = HASH.yigit ? 'him' : 'her';
-const OTHER = ROLE === 'her' ? 'him' : 'her';
 
 const her = person({ female: true, hair: '#3b2418', top: '#e7a1ae', shoes: '#f4efe6' });
 const him = person({ female: false, hair: '#2a1c14', top: '#2f5d50', bottom: '#3a3a46', shoes: '#4a3428' });
@@ -796,6 +931,96 @@ const beacon = new THREE.Group(); beacon.visible = false; scene.add(beacon);
   const h = new THREE.Mesh(geo, std('#ff4d6d', { emissive: '#ff2d55', emissiveIntensity: .7, roughness: .3 })); h.name = 'heart'; h.position.y = 3.4; beacon.add(h);
   const ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.35, 40), new THREE.MeshBasicMaterial({ color: '#ff6b86', transparent: true, opacity: .7, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   ring.name = 'ring'; ring.rotation.x = -Math.PI / 2; ring.position.y = .16; beacon.add(ring);
+}
+
+/* ---------- 7 ta sabab: ko'chadagi yurakchalar ---------- */
+const REASONS = C.reasons.slice(0, 7);
+const R_POS = [[-2.6, -5], [2.7, -20], [-3, -45], [2.6, -56], [-2.4, -70], [3.2, -80], [-3, -110]];
+const goldGlow = new THREE.SpriteMaterial({ map: glowTex, transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false });
+const rHearts = REASONS.map((_, i) => {
+  const g = new THREE.Group(); g.position.set(R_POS[i][0], 1.5, R_POS[i][1]); g.visible = false;
+  const gl = new THREE.Sprite(goldGlow); gl.scale.setScalar(1.9); g.add(gl);
+  const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true })); h.scale.setScalar(.72); g.add(h);
+  scene.add(g); return g;
+});
+let taken = 0;
+const takenN = () => REASONS.filter((_, i) => taken >> i & 1).length;
+function rCount() { $('#rcount').textContent = `💗 ${takenN()}/${REASONS.length}`; }
+function takeReason(i, mine) {
+  if (i < 0 || i >= REASONS.length || taken >> i & 1) return;
+  taken |= 1 << i; rHearts[i].visible = false; rCount(); popHeart(mine ? me : other);
+  $('#rcount').classList.add('pop'); setTimeout(() => $('#rcount').classList.remove('pop'), 350);
+  toast(fill(REASONS[i]), 5000);
+  if (mine) send({ t: 'ev', k: 'rh', i });
+  saveProg();
+  if (takenN() === REASONS.length) setTimeout(() => { hearts(30); toast(ROLE === 'her' ? 'Hamma sabablarni topding! Aslida ular bundan ancha ko‘p 💗' : 'Hamma sabablar topildi 💗', 5500); }, 5200);
+}
+
+/* ---------- qor (kech kirganda) ---------- */
+const SN = 900, snowV = new Float32Array(SN);
+const snow = (() => {
+  const a = new Float32Array(SN * 3);
+  for (let i = 0; i < SN; i++) { a.set([rr(-20, 20), rr(0, 18), rr(-34, 6)], i * 3); snowV[i] = rr(.7, 1.5); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
+  const m = new THREE.Points(g, new THREE.PointsMaterial({ size: .2, map: sparkTex, color: '#ffffff', transparent: true, opacity: 0, depthWrite: false }));
+  m.frustumCulled = false; m.visible = false; scene.add(m); return m;
+})();
+function updateSnow(dt, t) {
+  snow.visible = night > .05; if (!snow.visible) return;
+  snow.material.opacity = night * .85;
+  const a = snow.geometry.attributes.position.array, c = camera.position;
+  for (let i = 0; i < SN; i++) {
+    const k = i * 3; a[k + 1] -= snowV[i] * dt; a[k] += Math.sin(t * .8 + i) * .25 * dt;
+    // qor doim kamera atrofida: chiqib ketgani narigi tomondan qaytadi
+    if (a[k] < c.x - 20) a[k] += 40; else if (a[k] > c.x + 20) a[k] -= 40;
+    if (a[k + 1] < c.y - 7) a[k + 1] += 18; else if (a[k + 1] > c.y + 11) a[k + 1] -= 18;
+    if (a[k + 2] < c.z - 34) a[k + 2] += 40; else if (a[k + 2] > c.z + 6) a[k + 2] -= 40;
+  }
+  snow.geometry.attributes.position.needsUpdate = true;
+}
+
+/* ---------- osmon shousi: chiroqlar so'z va yurak hosil qiladi ---------- */
+const DN = 1700, D_Z = -200;
+const DR = { on: false, text: '', tgt: new Float32Array(DN * 3), k: new Float32Array(DN), col: new THREE.Color('#fff'), cur: new THREE.Color('#fff') };
+const drones = (() => {
+  const a = new Float32Array(DN * 3);
+  for (let i = 0; i < DN; i++) { a.set([rr(-45, 45), rr(-4, 4), D_Z + rr(-8, 8)], i * 3); DR.k[i] = rr(1.1, 2.6); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
+  const m = new THREE.Points(g, new THREE.PointsMaterial({ size: .95, map: sparkTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }));
+  m.frustumCulled = false; m.visible = false; scene.add(m); return m;
+})();
+const isHeart = t => /^(?:[\u2764\u2665\uFE0F\s]|\u{1F493}|\u{1F495}|\u{1F496}|\u{1F497}|\u{1F498})+$/u.test(t);
+function setSky(raw) {
+  const text = String(raw).trim().slice(0, 40); if (!text || DR.text === text) return;
+  DR.text = text; DR.on = true; drones.visible = true;
+  const portrait = innerWidth < innerHeight, D = Math.abs(D_Z + 130), visW = 2 * D * Math.tan(camera.fov * Math.PI / 360) * camera.aspect;
+  const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
+  let scale, cy = portrait ? 57 : 53;   // minora uchidan balandroq
+  if (isHeart(text)) {
+    cy = portrait ? 52 : 47;
+    cv.width = cv.height = 260; g.scale(2, 2); g.beginPath(); g.moveTo(64, 112);
+    g.bezierCurveTo(10, 74, 6, 40, 30, 24); g.bezierCurveTo(48, 12, 62, 24, 64, 38); g.bezierCurveTo(66, 24, 80, 12, 98, 24); g.bezierCurveTo(122, 40, 118, 74, 64, 112); g.fill();
+    scale = Math.min(visW * .72, 30) / 260; DR.col.set('#ff4a72');
+  } else {
+    const max = portrait ? 9 : 18, lines = [];
+    for (const w of text.split(/\s+/)) { const l = lines[lines.length - 1]; if (l != null && (l + ' ' + w).length <= max) lines[lines.length - 1] = l + ' ' + w; else lines.push(w); }
+    const F = '800 130px Nunito, sans-serif'; g.font = F;
+    cv.width = Math.ceil(Math.max(...lines.map(l => g.measureText(l).width))) + 20; cv.height = lines.length * 145 + 30;
+    g.font = F; g.textAlign = 'center'; g.textBaseline = 'middle'; lines.forEach((l, i) => g.fillText(l, cv.width / 2, 90 + i * 145));
+    scale = Math.min(visW * .84 / cv.width, 36 / cv.height, .085); DR.col.set('#ffe0a3');
+  }
+  const d = g.getImageData(0, 0, cv.width, cv.height).data, pts = [];
+  for (let y = 0; y < cv.height; y += 3) for (let x = 0; x < cv.width; x += 3) if (d[(y * cv.width + x) * 4 + 3] > 128) pts.push([x, y]);
+  if (!pts.length) return;
+  for (let i = pts.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[pts[i], pts[j]] = [pts[j], pts[i]]; }
+  for (let i = 0; i < DN; i++) { const [x, y] = pts[i % pts.length]; DR.tgt.set([(x - cv.width / 2) * scale, cy - (y - cv.height / 2) * scale, D_Z + (Math.random() - .5)], i * 3); }
+}
+function updateDrones(dt) {
+  if (!DR.on) return;
+  const m = drones.material; m.opacity = Math.min(1, m.opacity + dt * .7); DR.cur.lerp(DR.col, Math.min(1, dt * 1.5)); m.color.copy(DR.cur);
+  const a = drones.geometry.attributes.position.array;
+  for (let i = 0; i < DN; i++) { const k = 1 - Math.exp(-dt * DR.k[i]), j = i * 3; a[j] += (DR.tgt[j] - a[j]) * k; a[j + 1] += (DR.tgt[j + 1] - a[j + 1]) * k; a[j + 2] += (DR.tgt[j + 2] - a[j + 2]) * k; }
+  drones.geometry.attributes.position.needsUpdate = true;
 }
 
 /* ---------- tug'ilgan kun torti ---------- */
@@ -938,7 +1163,8 @@ function send(o) {
 }
 function sendHB() {
   const o = { t: 'hb', x: +me.pos.x.toFixed(2), y: +me.pos.y.toFixed(2), z: +me.pos.z.toFixed(2), h: +me.heading.toFixed(2) };
-  if (ROLE === 'her') Object.assign(o, { st: stage, q: quest, n: nightTarget, b: bouquet.visible ? 1 : 0, r: ride ? 1 : 0, f: finalStep });
+  if (ROLE === 'her') Object.assign(o, { st: stage, q: quest, n: nightTarget, b: bouquet.visible ? 1 : 0, r: ride ? 1 : 0, f: finalStep, d: dance ? 1 : 0, rh: taken });
+  else o.in = state === 'intro' ? 0 : 1;   // yigit Parijga kirdimi yoki hali kirish oynasidami
   send(o);
 }
 function onNet(buf) {
@@ -946,7 +1172,8 @@ function onNet(buf) {
   const key = o.id + ':' + o.s; if (NET.seen.has(key)) return; NET.seen.set(key, o.s);
   if (NET.seen.size > 600) for (const [k, v] of NET.seen) if (v < o.s - 300) NET.seen.delete(k);
   const wasOnline = NET.online; NET.lastSeen = performance.now(); NET.online = true;
-  if (!wasOnline) onPartnerJoin();
+  if (ROLE === 'her') { if (o.t === 'hb' && !!o.in !== !!NET.pin) { NET.pin = !!o.in; if (NET.pin) onPartnerJoin(); else updatePartnerPill(); } }
+  else if (!wasOnline) onPartnerJoin();
   if ((o.t === 'p' || o.t === 'hb') && o.s > NET.lastPosSeq) {
     NET.lastPosSeq = o.s;
     if (!other.net) { other.net = V3(o.x, o.y, o.z); other.pos.set(o.x, o.y, o.z); }
@@ -954,18 +1181,21 @@ function onNet(buf) {
   }
   if (ROLE === 'him') himOnNet(o);
   else if (o.t === 'ev' && o.k === 'heart') popHeart(other);
+  else if (o.t === 'ev' && o.k === 'rh') takeReason(o.i | 0, false);
+  else if (o.t === 'ev' && o.k === 'sky') liveSky(o.c);
 }
-function partnerHere() { return NET.online && (ROLE === 'her' || ['paris', 'final'].includes(NET.stage)); }
+function partnerHere() { return NET.online && (ROLE === 'her' ? !!NET.pin : ['paris', 'final', 'dance'].includes(NET.stage)); }
 function onPartnerJoin() {
   if (ROLE === 'her' && state !== 'intro') toast(`${C.fromName} ham kirdi! U yigitni o‘zi boshqaradi 💚`, 4000);
   updatePartnerPill();
 }
 function updatePartnerPill() {
   const el = $('#partner'); let t = '';
-  if (ROLE === 'her') t = NET.online ? `💚 ${C.fromName} ham shu yerda` : '';
+  if (ROLE === 'her') t = NET.online && NET.pin ? `💚 ${C.fromName} ham shu yerda` : '';
   else if (!NET.online) t = `⏳ ${C.toName} hali kirmagan`;
-  else t = ({ envelope: `💌 ${C.toName} konvertni ochyapti…`, invite: `🤔 ${C.toName} taklifnomani o‘qiyapti…`, ticket: `🎫 ${C.toName} chiptani ko‘ryapti…`, flight: `✈ ${C.toName} Parijga uchyapti…`, paris: `💗 ${C.toName} shu yerda`, final: `🎂 ${C.toName} bilan manzarada` })[NET.stage] || `💗 ${C.toName} onlayn`;
+  else t = ({ locked: `👀 ${C.toName} sanoqni kuzatyapti…`, dance: `💃 ${C.toName} bilan raqsdasiz`, envelope: `💌 ${C.toName} konvertni ochyapti…`, invite: `🤔 ${C.toName} taklifnomani o‘qiyapti…`, ticket: `🎫 ${C.toName} chiptani ko‘ryapti…`, flight: `✈ ${C.toName} Parijga uchyapti…`, paris: `💗 ${C.toName} shu yerda`, final: `🎂 ${C.toName} bilan manzarada` })[NET.stage] || `💗 ${C.toName} onlayn`;
   el.textContent = t; el.classList.toggle('on', !!t);
+  if (ROLE === 'him') $('#boyLive').textContent = t;
 }
 
 /* ---------- ekranlar ---------- */
@@ -997,9 +1227,51 @@ function runaway(btn, yesBtn, labels, onFlee) {
   return () => btn.remove();
 }
 
+/* sovg'a 26-dekabrgacha qulflangan */
+const TEASE = ['Hali erta! 😄', 'Sabr qil, oz qoldi 🤫', 'Ochilmaydi, rostdan 🙈', 'Shuncha qiziqyapsanmi? 😏', 'Yaxshi narsani kutsa arziydi 💗'];
+let peeks = 0, lockTimer = 0;
+function countParts() { const s = Math.max(0, Math.ceil((OPEN_AT - nowS()) / 1000)); return [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60]; }
+function teaserLine(days) { return days >= 3 ? 'Kimdir sen uchun nimadir tayyorlayapti… 🤫' : days === 2 ? 'Chamadoningni yig‘ib tur. Qayerga? Aytmayman 😌' : days === 1 ? 'Bugun ertaroq uxla, oldinda uzoq yo‘l bor ✈' : 'Oz qoldi. Choy damlab, qulayroq o‘tirib ol ☕'; }
+function lockTick() {
+  if (isOpen()) return unlock();
+  const [d, h, m, s] = countParts(), z = n => String(n).padStart(2, '0');
+  $('#cD').textContent = d; $('#cH').textContent = z(h); $('#cM').textContent = z(m); $('#cS').textContent = z(s);
+  if (!peeks) $('#teaser').textContent = teaserLine(d);
+}
+function lockUp() {
+  stage = 'locked'; $('#envScr').classList.add('locked'); $('.seal').textContent = '🔒';
+  $('#bdayLine').textContent = 'Senga sovg‘a bor. U 26-dekabrda ochiladi 🎁';
+  lockTick(); lockTimer = setInterval(lockTick, 250);
+  setInterval(syncClock, 300000); document.addEventListener('visibilitychange', () => { if (!document.hidden) syncClock(); });
+}
+function unlock() {
+  clearInterval(lockTimer); if (!$('#envScr').classList.contains('locked')) return;
+  $('#envScr').classList.remove('locked'); $('.seal').textContent = '♥'; $('#bdayLine').textContent = BDAY_LINE;
+  hearts(45); setStage('envelope');
+}
+
+/* sahifa tasodifan yopilsa, kelgan joyidan davom etadi */
+const PROG = 'tk_prog' + (TEST ? '_t' : '');
+function saveProg() { if (ROLE === 'her' && quest >= 0) LS.set(PROG, JSON.stringify({ q: quest, c: collected, r: taken })); }
+function continueProg(pr) {
+  playMusic(); hide('#envScr'); startPlay();
+  collected.push(...pr.c.filter(k => C.notes[k])); taken = pr.r | 0; rCount(); rHearts.forEach((h, i) => { h.visible = !(taken >> i & 1); });
+  setQuest(pr.q); bouquet.visible = pr.q >= 2; if (pr.q >= 3) goNight(1);
+  const z = [2, -33, -65, -103][pr.q]; me.pos.set(.34, 0, z); if (!other.net) other.pos.set(-.34, 0, z);
+  camera.position.set(0, 3.5, z + 7.2); camLook.set(0, 1.2, z - 4); sendHB();
+}
+let wakeL = null;
+async function keepAwake() { try { wakeL = await navigator.wakeLock.request('screen'); } catch (e) { } }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && wakeL) keepAwake(); });
+
 $('#envelope').addEventListener('click', async () => {
-  if ($('#envelope').classList.contains('open')) return;
-  playMusic();
+  const env = $('#envelope');
+  if (env.classList.contains('open')) return;
+  if ($('#envScr').classList.contains('locked')) {
+    env.classList.remove('shake'); env.offsetWidth; env.classList.add('shake');
+    $('#teaser').textContent = TEASE[peeks++ % TEASE.length]; send({ t: 'ev', k: 'peek', n: peeks }); return;
+  }
+  playMusic(); keepAwake(); $('#contBtn').style.display = 'none';
   $('#envelope').classList.add('open');
   await wait(800); hide('#envScr'); await wait(300); show('#inviteScr'); setStage('invite');
 });
@@ -1013,7 +1285,7 @@ $('#goBtn').onclick = async () => {
   await wait(2600); $('#fBig').textContent = 'Parijga xush kelibsiz!';
   await wait(2000); startPlay(); hide('#flightScr');
 };
-$('#boyGo').onclick = async () => { playMusic(); hide('#boyScr'); await wait(300); startPlay(); };
+$('#boyGo').onclick = async () => { playMusic(); keepAwake(); hide('#boyScr'); await wait(300); startPlay(); };
 
 /* ---------- vazifalar ---------- */
 const QUESTS = [
@@ -1029,15 +1301,17 @@ function setQuest(i) {
   $('#questText').textContent = q.text;
   $('#quest').classList.add('pop'); setTimeout(() => $('#quest').classList.remove('pop'), 300);
   beacon.position.copy(q.pos);
+  saveProg();
 }
 function toast(t, ms = 3200) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), ms); }
 function startPlay() {
   state = 'play'; me.heading = other.heading = Math.PI; beacon.visible = true; show('#hud'); $('#hud').classList.add('play');
+  rCount(); rHearts.forEach((h, i) => { h.visible = !(taken >> i & 1); });
   setTimeout(() => musicEl.classList.remove('open'), 6000);
   quest = -1; setQuest(0);
   if (ROLE === 'her') setStage('paris'); else if (NET.online) applyHerState(NET.herState || {});
   const touch = matchMedia('(pointer:coarse)').matches;
-  $('#hint').textContent = (touch ? 'Joystik bilan yuring.' : 'Joystik yoki WASD / strelkalar bilan yuring.') + ' Yurakcha yo‘l ko‘rsatadi 💗';
+  $('#hint').textContent = (touch ? 'Joystik bilan yuring.' : 'Joystik yoki WASD / strelkalar bilan yuring.') + ' Katta yurak yo‘l ko‘rsatadi, 7 ta kichigini esa yo‘l-yo‘lakay yig‘ 💗';
   $('#hint').classList.add('on'); setTimeout(() => $('#hint').classList.remove('on'), 5000);
   updatePartnerPill();
 }
@@ -1045,7 +1319,7 @@ function showNote(key, after) {
   state = 'note'; $('#hud').classList.remove('play'); $('#action').classList.remove('on');
   $('#noteText').textContent = fill(C.notes[key]); $('#noteSig').textContent = '— ' + C.fromName;
   show('#noteScr'); send({ t: 'ev', k: 'note', note: key });
-  $('#keepBtn').onclick = async () => { $('#keepBtn').onclick = null; if (!collected.includes(key)) collected.push(key); hide('#noteScr'); await wait(350); after(); };
+  $('#keepBtn').onclick = async () => { $('#keepBtn').onclick = null; if (!collected.includes(key)) collected.push(key); saveProg(); hide('#noteScr'); await wait(350); after(); };
 }
 function resume() { state = 'play'; $('#hud').classList.add('play'); }
 $('#action').onclick = () => {
@@ -1113,25 +1387,25 @@ function openPhoto(g) {
 }
 $('#viewClose').onclick = () => { hide('#viewScr'); resume(); };
 
-/* shifrlash: AES-GCM, kalit faqat havolaning # qismida */
-const b64u = { enc: a => btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), dec: s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)) };
-let KEY = HASH.k || (ROLE === 'him' ? localStorage.getItem('tk_key') : '') || '';
-const aesKey = k => crypto.subtle.importKey('raw', b64u.dec(k), 'AES-GCM', false, ['encrypt', 'decrypt']);
-async function loadGallery() {
-  if (!KEY || !crypto.subtle) return false;
-  try {
-    const r = await fetch('rasmlar.enc?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return false;
-    const buf = new Uint8Array(await r.arrayBuffer());
-    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, await aesKey(KEY), buf.slice(12));
-    const data = JSON.parse(new TextDecoder().decode(plain));
-    buildGallery(data.items || []); return data.items.length;
-  } catch (e) { console.warn('galereya ochilmadi', e); return false; }
-}
-loadGallery().then(n => { if (ROLE === 'him' && n) { const el = $('#galleryStatus'); el.style.display = 'block'; el.textContent = `🖼 Galereyada ${n} ta rasm bor`; } });
-
 /* rasm yuklash oynasi (yigit) */
 let picked = [], encBlob = null; window.paused3D = false;
-$('#boyPhotos').onclick = () => { hide('#boyScr'); show('#photoScr'); window.paused3D = true; };
+const DRAFT = 'tk_draft';
+$('#textForm').innerHTML = FIELDS.map(([k, n, t]) => `<label>${n}${t === 'line' ? `<input data-f="${k}" maxlength="24">` : t === 'num' ? `<input data-f="${k}" type="number" min="1" max="30" inputmode="numeric">` : `<textarea data-f="${k}" rows="${t === 'list' ? 7 : k.startsWith('notes') ? 4 : 2}" maxlength="900"></textarea>`}</label>`).join('');
+const fEl = k => $(`#textForm [data-f="${k}"]`);
+function fillForm() {
+  let d = null; try { d = JSON.parse(LS.get(DRAFT)); } catch (e) { }
+  for (const [k, , t] of FIELDS) { const v = (d && d[k] != null) ? d[k] : getP(C, k); fEl(k).value = Array.isArray(v) ? v.join('\n') : v; }
+}
+function readForm() { const o = {}; for (const [k, , t] of FIELDS) { const v = fEl(k).value; setP(o, k, t === 'list' ? v.split('\n').map(x => x.trim()).filter(Boolean) : t === 'num' ? +v : v.trim()); } return o; }
+$('#textForm').addEventListener('input', () => { const d = {}; for (const [k] of FIELDS) d[k] = fEl(k).value; LS.set(DRAFT, JSON.stringify(d)); });
+let formReady = false;
+$('#boyPhotos').onclick = () => {
+  hide('#boyScr'); show('#photoScr'); window.paused3D = true;
+  if (formReady) return; formReady = true;
+  fillForm(); picked = photoItems.map(p => ({ w: p.w, h: p.h, cap: p.cap || '', img: p.img })); renderPicked();
+  const w = { nokey: 'Saytda oldin yuklangan rasmlar bor, lekin bu havolada maxfiy kalit yo‘q. Ularni yo‘qotmaslik uchun shu oynani #yigit&k=… bilan tugaydigan havolangizdan oching.', bad: 'Havoladagi kalit saytdagi faylga mos kelmadi. Oxirgi marta shifrlaganda chiqqan havolangizdan oching.', net: 'Saytdagi fayl yuklanmadi. Internetni tekshirib, sahifani yangilang, aks holda eski rasmlar yo‘qoladi.' }[PACK.st];
+  if (w) { $('#packWarn').textContent = '⚠️ ' + w; $('#packWarn').style.display = 'block'; }
+};
 $('#photoClose').onclick = () => { hide('#photoScr'); show('#boyScr'); window.paused3D = false; };
 function loadImg(file) {
   return new Promise((res, rej) => {
@@ -1163,7 +1437,7 @@ function photoMsg(t, cls) { const el = $('#photoStatus'); el.textContent = t; el
 if (/Telegram|Instagram|FBAN|FBAV|Line\/|; wv\)|\bwv\b/i.test(navigator.userAgent) || window.TelegramWebview || window.TelegramWebviewProxy) $('#inappWarn').style.display = 'block';
 function renderPicked() {
   $('#photoList').innerHTML = picked.map((p, i) => `<div class="ph"><img src="data:image/jpeg;base64,${p.img}"><button class="rm" data-i="${i}">✕</button><input data-i="${i}" maxlength="34" placeholder="Izoh (ixtiyoriy)" value="${esc(p.cap)}"></div>`).join('');
-  $('#photoSave').disabled = !picked.length;
+  $('#photoSave').disabled = false;
 }
 $('#photoList').addEventListener('input', e => { if (e.target.dataset.i) picked[e.target.dataset.i].cap = e.target.value; });
 $('#photoList').addEventListener('click', e => { if (e.target.classList.contains('rm')) { picked.splice(+e.target.dataset.i, 1); renderPicked(); } });
@@ -1191,21 +1465,20 @@ function download() { const a = document.createElement('a'); a.href = URL.create
 $('#dlAgain').onclick = download;
 document.addEventListener('click', e => { const id = e.target.dataset && e.target.dataset.copy; if (!id) return; const inp = $('#' + id); inp.select(); navigator.clipboard?.writeText(inp.value); e.target.textContent = '✓'; });
 $('#photoSave').onclick = async () => {
-  if (!picked.length) return;
+  if ((PACK.st === 'bad' || PACK.st === 'nokey' || PACK.st === 'net') && !confirm('Saytdagi eski rasmlar ochilmadi. Davom etsangiz, yangi fayl ularning o‘rnini bosadi. Davom etaymi?')) return;
+  if (PACK.st === 'bad') KEY = '';
   $('#photoSave').disabled = true; $('#photoSave').textContent = 'Shifrlanmoqda…';
   if (!KEY) KEY = b64u.enc(crypto.getRandomValues(new Uint8Array(16)));
-  localStorage.setItem('tk_key', KEY);
-  const iv = crypto.getRandomValues(new Uint8Array(12));
+  LS.set('tk_key', KEY); PACK.st = 'ok';
   const items = picked.map(p => ({ w: p.w, h: p.h, cap: p.cap.trim(), img: p.img }));
-  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aesKey(KEY), new TextEncoder().encode(JSON.stringify({ v: 1, items })));
-  encBlob = new Blob([iv, new Uint8Array(ct)], { type: 'application/octet-stream' });
+  encBlob = new Blob([await seal({ v: 2, items, text: readForm() })], { type: 'application/octet-stream' });
   download();
   buildGallery(items.map(i => ({ ...i })));
   const base = location.origin + location.pathname;
-  $('#herLink').value = base + '#k=' + KEY; $('#hisLink').value = base + '#yigit&k=' + KEY;
+  $('#herLink').value = base + '#k=' + KEY; $('#hisLink').value = base + '#yigit&k=' + KEY; $('#testLink').value = base + '#sinov&k=' + KEY;
   const user = location.hostname.split('.')[0], repo = location.pathname.split('/').filter(Boolean)[0] || 'taklifnoma';
   $('#ghUpload').href = `https://github.com/${user}/${repo}/upload/main`;
-  $('#photoDone').style.display = 'block'; $('#photoSave').textContent = 'Shifrlandi ✓';
+  $('#photoDone').style.display = 'block'; $('#photoSave').textContent = 'Qayta shifrlash 🔒'; $('#photoSave').disabled = false;
   history.replaceState(null, '', '#yigit&k=' + KEY);
   $('#photoDone').scrollIntoView({ behavior: 'smooth' });
 };
@@ -1213,11 +1486,52 @@ $('#photoSave').onclick = async () => {
 /* ---------- final: tort, tilak, savol ---------- */
 let finalCam = null, fwTimer = 0, fwRate = 0, finalStep = 0;   // 1 tort, 2 puflandi, 3 savol, 4 ha
 const CAM_CAKE = { p: V3(3.9, 4.7, -139.8), l: V3(0, 3.35, -139.75) };
+const CAM_DANCE = { p: V3(0, 4.7, -128.6), l: V3(0, 13.3, -158.6) };
 const CAM_TOWER = { p: V3(0, 6.4, -133.2), l: V3(0, 34, -245) };
 function camTo(k, sec = 3) { finalCam = { t: 0, sec, fromP: camera.position.clone(), fromL: camLook.clone(), to: k }; }
+/* raqs va osmon shousi */
+const SKY = C.sky.slice(0, 8), SKY_SEC = 6.5;
+let finalOn = false, dance = null, live = null;
+function startDance() {
+  if (dance) return;
+  dance = { t0: performance.now(), done: false }; state = 'final'; fwRate = 0; bouquet.visible = false;
+  hide('#finalScr'); hide('#noteScr'); hide('#cakeScr'); $('#hud').classList.add('dance');
+  camTo(CAM_DANCE, 3.2); toast('Raqsga marhamat 💃🕺', 4000);
+  if (ROLE === 'her') { setStage('dance'); send({ t: 'ev', k: 'dance' }); }
+  else if (KEY) { $('#skyForm').style.display = 'flex'; $('#skyInput').placeholder = `${C.toName}ga osmonga yoz…`; setTimeout(() => show('#danceBar'), 3500); }
+}
+function updateDance(now) {
+  const e = (now - dance.t0) / 1000, a = e * .55, x = Math.sin(e * .21) * .55, z = -137.3 + Math.sin(e * .17) * .3, r = .33;
+  const tw = e % 14, spin = tw > 11 && tw < 13 ? (k => k * k * (3 - 2 * k))((tw - 11) / 2) * Math.PI * 2 : 0;
+  const y = 3 + Math.abs(Math.sin(e * 2.1)) * .05, step = Math.sin(e * 2.1) * .26;
+  A.her.pos.set(x + Math.sin(a) * r, y, z + Math.cos(a) * r); A.him.pos.set(x - Math.sin(a) * r, y, z - Math.cos(a) * r);
+  A.her.heading = a + Math.PI + spin; A.him.heading = a; A.her.root.rotation.y = A.her.heading; A.him.root.rotation.y = a;
+  her.legL.rotation.x = step; her.legR.rotation.x = -step; him.legL.rotation.x = -step; him.legR.rotation.x = step;
+  her.armR.rotation.set(spin ? 0 : -.5, 0, spin ? 2.7 : 1.35); him.armL.rotation.set(spin ? -.4 : -.5, 0, spin ? -2.6 : -1.35);
+  her.armL.rotation.set(-1.35, 0, spin ? -.9 : 0); him.armR.rotation.set(-1.1, 0, 0);
+  // osmondagi so'zlar: jonli yozilgani ustun turadi
+  if (live && now < live.until) setSky(live.text);
+  else if (!dance.fixed && e > 2.5) {
+    const i = Math.min(SKY.length - 1, Math.floor((e - 2.5) / SKY_SEC)); setSky(fill(SKY[i]));
+    if (e > 2.5 + SKY.length * SKY_SEC && !dance.done) { dance.done = true; if (ROLE === 'her') { $('#danceNext').style.display = 'block'; show('#danceBar'); } }
+  } else if (dance.fixed) setSky(dance.fixed);
+}
+async function liveSky(c) {
+  try { const o = await unseal(b64u.dec(c)); if (!dance || !o.m) return; live = { text: String(o.m).slice(0, 24), until: performance.now() + 8000 }; toast(`${C.fromName} osmonga yozdi ✨`); } catch (e) { }
+}
+$('#skyForm').onsubmit = async e => {
+  e.preventDefault(); const m = $('#skyInput').value.trim().slice(0, 24); if (!m || !dance || !KEY) return;
+  $('#skyInput').value = ''; $('#skyInput').blur(); live = { text: m, until: performance.now() + 8000 };
+  send({ t: 'ev', k: 'sky', c: b64u.enc(await seal({ m })) });
+};
+$('#danceNext').onclick = () => {
+  hide('#danceBar'); $('#hud').classList.remove('dance'); finalStep = 3; sendHB(); camTo(CAM_TOWER, 2.5); renderFinalAsk(); show('#finalScr');
+};
+function sayYes() { if (dance) { dance.fixed = 'HA ❤'; setTimeout(() => { dance.fixed = '❤'; }, 6500); } live = null; }
+
 function startFinal() {
-  if (state === 'final') return;
-  state = 'final'; ride = null; $('#hud').classList.remove('play'); $('#action').classList.remove('on'); beacon.visible = false;
+  if (finalOn) return;
+  state = 'final'; finalOn = true; rHearts.forEach(h => h.visible = false); ride = null; $('#hud').classList.remove('play'); $('#action').classList.remove('on'); beacon.visible = false;
   $('#quest').style.opacity = 0;
   A.her.pos.set(.36, 3, -138.9); A.him.pos.set(-.36, 3, -138.9); A.her.heading = A.him.heading = Math.PI;
   if (other.net) other.net.copy(other.pos);
@@ -1237,8 +1551,8 @@ function doBlow() {
   blowCandles(); hide('#cakeScr'); fwRate = 1.4; hearts(40);
   if (ROLE === 'her') { finalStep = 2; send({ t: 'ev', k: 'blow' }); sendHB(); }
   toast(fill(C.wish), 5000);
-  setTimeout(() => camTo(CAM_TOWER, 3.5), 1200);
-  if (ROLE === 'her') setTimeout(() => showNote('birthday', () => { state = 'final'; finalStep = 3; sendHB(); renderFinalAsk(); show('#finalScr'); }), 5200);
+  setTimeout(() => { if (!dance) camTo(CAM_TOWER, 3.5); }, 1200);
+  if (ROLE === 'her') setTimeout(() => showNote('birthday', startDance), 5200);
 }
 $('#blowBtn').onclick = doBlow;
 $('#micBtn').onclick = async () => {
@@ -1264,13 +1578,14 @@ function renderFinalAsk() {
   $('#fYes').onclick = () => { kill(); finalStep = 4; send({ t: 'ev', k: 'yes2' }); sendHB(); renderEnding(); };
 }
 function renderEnding() {
-  fwRate = 2.6; hearts(60);
+  sayYes(); fwRate = 2.6; hearts(60); LS.del(PROG);
   $('#finalCard').innerHTML = `<div style="font-size:34px">💞</div><h1 class="serif fh">${esc(fill(C.ending))}</h1>
    <div class="sig" style="text-align:center;margin:6px 0 0">— ${esc(C.fromName)}</div>
    <div class="btnrow"><button class="btn ghost" id="replayBtn">↺ Qaytadan</button><button class="btn primary" id="lettersBtn">💌 Xatlarim</button></div>`;
   $('#replayBtn').onclick = () => location.reload();
   $('#lettersBtn').onclick = () => {
-    $('#lettersList').innerHTML = collected.map(k => `<div class="note"><div class="note-heart">♥</div><p>${esc(fill(C.notes[k]))}</p><div class="sig" style="margin:0">— ${esc(C.fromName)}</div></div>`).join('');
+    const rs = REASONS.filter((_, i) => taken >> i & 1);
+    $('#lettersList').innerHTML = (rs.length ? `<div class="note"><div class="note-heart">♥</div><p>${rs.map((r, i) => `${i + 1}. ${esc(fill(r))}`).join('\n')}</p><div class="sig" style="margin:0">Seni nega sevaman</div></div>` : '') + collected.map(k => `<div class="note"><div class="note-heart">♥</div><p>${esc(fill(C.notes[k]))}</p><div class="sig" style="margin:0">— ${esc(C.fromName)}</div></div>`).join('');
     hide('#finalScr'); show('#lettersScr');
   };
 }
@@ -1291,12 +1606,14 @@ function applyHerState(o) {
   bouquet.visible = !!o.b;
   if (o.r === 0 && ride && state === 'ride') { endRide(); resume(); }
   if (o.r === 1 && !ride && state === 'play' && o.q === 2) startRide();
-  if (o.f >= 1 && state !== 'final') startFinal();
-  if (o.f >= 2 && candlesLit && state === 'final') doBlow();
+  if (o.rh) for (let i = 0; i < REASONS.length; i++) if (o.rh >> i & 1 && !(taken >> i & 1)) { taken |= 1 << i; rHearts[i].visible = false; rCount(); }
+  if (o.f >= 1 && !finalOn) startFinal();
+  if (o.f >= 2 && candlesLit && finalOn) doBlow();
+  if (o.d === 1 && !dance && finalOn) startDance();
   if (o.f === 4 && !NET.endShown) himEnding();
 }
 function himEnding() {
-  NET.endShown = true; fwRate = 2.6; hearts(60);
+  if (NET.endShown) return; NET.endShown = true; sayYes(); fwRate = 2.6; hearts(60); hide('#danceBar'); $('#hud').classList.remove('dance');
   $('#finalCard').innerHTML = `<div style="font-size:34px">🎉</div><h1 class="serif fh">${esc(C.toName)} «Ha» dedi! 💗</h1><p class="lead">Tug‘ilgan kuni muborak bo‘lsin. Endi bu va’dani haqiqatga aylantirish navbati senda 😉</p>`;
   show('#finalScr');
 }
@@ -1308,11 +1625,15 @@ function himOnNet(o) {
   }
   if (o.t !== 'ev') return;
   if (o.k === 'heart') popHeart(other);
+  else if (o.k === 'peek') { $('#boyLive').textContent = `😂 ${C.toName} sovg‘ani ${o.n} marta ochishga urindi`; toast($('#boyLive').textContent); }
+  else if (state === 'intro') return;   // yigit hali kirmagan: holat keyin yurak urishi (hb) orqali yetib oladi
+  else if (o.k === 'rh') takeReason(o.i | 0, false);
+  else if (o.k === 'dance') { if (finalOn) startDance(); }
   else if (o.k === 'no1') toast(`${C.toName} «Yo‘q»ni bosmoqchi bo‘ldi 😂 (${o.n})`);
   else if (o.k === 'yes1') toast(`💗 ${C.toName} «Ha» dedi!`);
   else if (o.k === 'note') toast(`💌 ${C.toName} xatingni o‘qiyapti…`, 4000);
   else if (o.k === 'ride') { if (state === 'play') startRide(); }
-  else if (o.k === 'blow') { if (state !== 'final') startFinal(); doBlow(); setTimeout(() => { $('#finalCard').innerHTML = `<div class="eyebrow">Hozir</div><h1 class="serif fh">${esc(C.toName)} tug‘ilgan kun xatingni o‘qiyapti… 💌</h1>`; show('#finalScr'); }, 1500); }
+  else if (o.k === 'blow') { startFinal(); doBlow(); setTimeout(() => { if (dance) return; $('#finalCard').innerHTML = `<div class="eyebrow">Hozir</div><h1 class="serif fh">${esc(C.toName)} tug‘ilgan kun xatingni o‘qiyapti… 💌</h1>`; show('#finalScr'); }, 1500); }
   else if (o.k === 'no2') toast(`${C.toName} «Hali emas»ni bosmoqchi bo‘ldi 😅 (${o.n})`);
   else if (o.k === 'yes2') himEnding();
 }
@@ -1365,12 +1686,19 @@ function animateActor(a, mate, dt) {
 
 /* ---------- asosiy sikl ---------- */
 const clock = new THREE.Clock();
-let lastSend = 0, lastSent = V3(0, 0, 0);
+let lastDraw = 0, lastSend = 0, lastSent = V3(0, 0, 0);
+/* sekin telefonda tasvir aniqligini kamaytirib, harakatni silliq ushlaydi */
+let pfN = 0, pfT = 0, pfL = 0, pr = Math.min(devicePixelRatio, 2);
+function perfTick(now) {
+  if (now - pfL > 1500 || document.hidden || now < 8000) { pfN = 0; pfT = now; } pfL = now; pfN++;
+  if (now - pfT > 2500) { const fps = pfN / (now - pfT) * 1000; if (fps < 27 && pr > 1) { pr = Math.max(1, pr - .35); renderer.setPixelRatio(pr); } pfN = 0; pfT = now; }
+}
 function loop() {
   if (window.paused3D) { clock.getDelta(); requestAnimationFrame(loop); return; }
   const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime, now = performance.now();
+  perfTick(now);
   me.moving = false;
-  if (NET.online && now - NET.lastSeen > 7000) { NET.online = false; other.net = null; updatePartnerPill(); }
+  if (NET.online && now - NET.lastSeen > 7000) { NET.online = false; NET.pin = false; other.net = null; updatePartnerPill(); }
 
   if (state === 'play') {
     let ix = jv.x + ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0);
@@ -1382,6 +1710,7 @@ function loop() {
       me.heading = angLerp(me.heading, Math.atan2(ix, iz), Math.min(1, dt * 10));
     }
     me.pos.y = groundY(me.pos.z);
+    for (let i = 0; i < rHearts.length; i++) if (!(taken >> i & 1) && Math.hypot(me.pos.x - R_POS[i][0], me.pos.z - R_POS[i][1]) < 1.25) takeReason(i, true);
     const btn = $('#action'); let label = '';
     actionMode = '';
     if (ROLE === 'her') {
@@ -1395,7 +1724,7 @@ function loop() {
   }
 
   // sherik: onlayn bo'lsa tarmoqdan, bo'lmasa (qizda) yonida yuradi
-  if (!ride && state !== 'final') {
+  if (!ride && !finalOn) {
     if (partnerHere() && other.net) {
       other.root.visible = true;
       other.pos.lerp(other.net, Math.min(1, dt * 10));
@@ -1428,10 +1757,12 @@ function loop() {
     A.him.pos.set(CAR.x + Math.sin(a - .3) * 2.2, .55, CAR.z + Math.cos(a - .3) * 2.2);
     A.her.heading = A.him.heading = a + Math.PI / 2; A.her.moving = A.him.moving = false;
     other.root.visible = true;
-    if (ROLE === 'her' && now - ride.t0 > 7000 && !ride.done) { ride.done = true; showNote('carousel', () => { endRide(); resume(); goNight(); setQuest(3); sendHB(); toast('Kech kirdi… Parij chiroqlarini yoqdi ✨', 4200); }); }
+    if (ROLE === 'her' && now - ride.t0 > 7000 && !ride.done) { ride.done = true; showNote('carousel', () => { endRide(); resume(); goNight(); setQuest(3); sendHB(); toast('Kech kirdi… va qor yog‘a boshladi ❄️', 4200); }); }
   }
-  if (state === 'final') { A.her.moving = A.him.moving = false; other.root.visible = ROLE === 'her' || NET.online; }
+  if (finalOn) { A.her.moving = A.him.moving = false; other.root.visible = ROLE === 'her' || NET.online; }
   animateActor(A.her, A.him, dt); animateActor(A.him, A.her, dt);
+  if (dance) updateDance(now);
+  for (let i = 0; i < rHearts.length; i++) if (rHearts[i].visible) rHearts[i].position.y = 1.5 + Math.sin(t * 2.4 + i) * .14;
 
   if (envAnim) { envAnim.t += dt; const k = Math.min(1, envAnim.t / envAnim.sec); applyEnv(k * k * (3 - 2 * k)); if (k >= 1) envAnim = null; }
 
@@ -1460,17 +1791,61 @@ function loop() {
   if (night > .01 && Math.floor(t * 20) % 3 === 0) { const c = sparkles.geometry.attributes.color; for (let i = 0; i < c.count; i++) { const v = rnd() < .25 ? 1 : .08; c.setXYZ(i, v, v * .95, v * .8); } c.needsUpdate = true; }
 
   if (fwRate > 0) { fwTimer -= dt; if (fwTimer <= 0) { firework(); fwTimer = 1 / fwRate * rr(.5, 1.5); } }
-  updateFireworks(dt);
+  updateFireworks(dt); updateSnow(dt, t); updateDrones(dt);
+  sparkles.material.opacity = night * (DR.on ? .3 : 1);
 
-  renderer.render(scene, camera);
+  // xira fon ortida 3D sekinroq chiziladi: blur telefonga eng og'ir ish
+  if (!document.querySelector('.veil.on, #flightScr.on') || now - lastDraw > 140) { lastDraw = now; renderer.render(scene, camera); }
   requestAnimationFrame(loop);
 }
 camera.position.set(0, 2.6, 7.2); camLook.set(0, 1.3, 2);
+document.fonts.load('800 130px Nunito').catch(() => { });
+/* tezlik: qo'zg'almas bo'laklar material bo'yicha bitta jismga birlashtiriladi (telefon uchun muhim) */
+const LIVE_MATS = new Set([lampHeadMat, bulbMat, towerMat, ...facadeMats]);
+function matKey(m) { return LIVE_MATS.has(m) || m.map || m.emissiveMap || m.type !== 'MeshStandardMaterial' ? m.uuid : [m.color.getHex(), m.emissive.getHex(), m.emissiveIntensity, m.roughness, m.metalness, m.flatShading, m.side, m.transparent, m.opacity].join(); }
+function bake(root, skip = []) {
+  root.updateMatrixWorld(true);
+  const inv = root.matrixWorld.clone().invert(), M = new THREE.Matrix4(), N = new THREE.Matrix3(), v = V3(0, 0, 0), bins = new Map(), gone = [];
+  (function walk(o) {
+    if (skip.includes(o)) return;
+    if (o.isMesh && !o.isInstancedMesh) {
+      const g = o.geometry, P = g.attributes.position, Nn = g.attributes.normal, U = g.attributes.uv, ix = g.index, cnt = ix ? ix.count : P.count, multi = Array.isArray(o.material);
+      M.multiplyMatrices(inv, o.matrixWorld); N.getNormalMatrix(M);
+      for (const gr of multi ? g.groups : [{ start: 0, count: cnt, materialIndex: 0 }]) {
+        const m = multi ? o.material[gr.materialIndex] : o.material, k = matKey(m);
+        let b = bins.get(k); if (!b) bins.set(k, b = { m, p: [], n: [], u: [] });
+        for (let i = gr.start; i < Math.min(cnt, gr.start + gr.count); i++) {
+          const j = ix ? ix.getX(i) : i;
+          v.fromBufferAttribute(P, j).applyMatrix4(M); b.p.push(v.x, v.y, v.z);
+          v.fromBufferAttribute(Nn, j).applyMatrix3(N).normalize(); b.n.push(v.x, v.y, v.z);
+          b.u.push(U ? U.getX(j) : 0, U ? U.getY(j) : 0);
+        }
+      }
+      gone.push(o);
+    }
+    for (const c of o.children) walk(c);
+  })(root);
+  for (const o of gone) if (o.parent) o.parent.remove(o);
+  for (const b of bins.values()) {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2));
+    root.add(new THREE.Mesh(g, b.m));
+  }
+}
+for (const h of horses) bake(h.h);
+bake(carSpin, horses.map(h => h.h)); bake(tower); bake(world, [carousel, cake]);
+
+buildGallery(PACK.items || []);
+if (ROLE === 'him' && PACK.items && PACK.items.length) { const el = $('#galleryStatus'); el.style.display = 'block'; el.textContent = `🖼 Galereyada ${PACK.items.length} ta rasm bor`; }
 loop();
 netInit();
 hide('#loader');
-if (ROLE === 'her') { show('#envScr'); }
-else { $('#boyHello').textContent = `Salom, ${C.fromName}!`; $('#boyLead').textContent = `Sen yigitni boshqarasan. ${C.toName} havolani ochganda u ham shu yerda paydo bo‘ladi va qizni o‘zi boshqaradi.`; show('#boyScr'); updatePartnerPill(); }
+if (ROLE === 'her') {
+  if (!isOpen()) lockUp();
+  let pr0 = null; try { pr0 = JSON.parse(LS.get(PROG)); } catch (e) { }
+  if (isOpen() && pr0 && pr0.q > 0 && pr0.q < 4 && Array.isArray(pr0.c)) { $('#contBtn').style.display = 'block'; $('#contBtn').onclick = () => continueProg(pr0); }
+  show('#envScr'); sendHB();
+}
+else { $('#boyHello').textContent = `Salom, ${C.fromName}!`; $('#boyLead').textContent = `Sen yigitni boshqarasan. ${C.toName} havolani ochganda u ham shu yerda paydo bo‘ladi va qizni o‘zi boshqaradi.` + (isOpen() ? '' : ` Unda sovg‘a 26-dekabr soat 00:00 da ochiladi (${countParts()[0]} kun ${countParts()[1]} soat qoldi).`); show('#boyScr'); updatePartnerPill(); }
 </script>
 </body>
 </html>
