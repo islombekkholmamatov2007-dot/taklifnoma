@@ -443,6 +443,8 @@ const TEST = !!HASH.sinov;   // sinov havolasi: sanoqsiz ochiladi
 const FREE = TEST || !!HASH.erkin;   // zaxira havola: yigit kira olmasa ham sayr ishlaydi
 addEventListener('hashchange', () => location.reload());
 const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } }, del: k => { try { localStorage.removeItem(k); } catch (e) { } } };
+const TESTER = TEST && LS.get('tk_him') === '1';   // sovg'ani muddatidan oldin faqat yigitning o'z telefonidagi sinov ocha oladi
+if (HASH.yigit) LS.set('tk_him', '1');
 
 /* shifrlash: AES-GCM */
 const b64u = { enc: a => { let r = ''; for (const c of a) r += String.fromCharCode(c); return btoa(r).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }, dec: s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)) };
@@ -477,17 +479,18 @@ async function loadPack() {
   catch (e) { return { st: 'bad' }; }
 }
 
-/* aniq vaqt: telefon soati noto'g'ri bo'lsa ham server vaqti olinadi */
-let tOff = 0;
+/* aniq vaqt faqat serverdan olinadi: telefon sanasini o'zgartirib sovg'ani oldin ochib bo'lmaydi */
+let tSrv = null, tAt = 0;
 async function syncClock() {
   try {
     const a = Date.now(), r = await fetch('index.html?t=' + a, { method: 'HEAD', cache: 'no-store' }), d = Date.parse(r.headers.get('date'));
-    if (d) tOff = d - (a + Date.now()) / 2;
+    if (d) { tSrv = d + (Date.now() - a) / 2; tAt = performance.now(); }
   } catch (e) { }
 }
-const nowS = () => Date.now() + tOff;
+const nowS = () => tSrv == null ? Date.now() : tSrv + performance.now() - tAt;
 const OPEN_AT = Date.parse(C.openAt) || 0;
-const isOpen = () => nowS() >= OPEN_AT;
+const isOpen = () => tSrv != null && nowS() >= OPEN_AT;
+setInterval(() => { if (tSrv == null) syncClock(); }, 4000);
 
 const [PACK] = await Promise.all([loadPack(), Promise.race([syncClock(), pause(5000)])]);
 $('#retryBtn').onclick = () => location.reload();
@@ -1431,8 +1434,8 @@ function send(o) {
 }
 function sendHB() {
   const o = { t: 'hb', x: +me.pos.x.toFixed(2), y: +me.pos.y.toFixed(2), z: +me.pos.z.toFixed(2), h: +me.heading.toFixed(2) };
-  if (ROLE === 'her') Object.assign(o, { st: stage, q: quest, n: magicOn, ft: fight ? 1 : 0, b: bouquet.visible ? 1 : 0, r: ride ? (ride.down ? 2 : 1) : 0, bt: cruise ? 1 : 0, f: finalStep, d: dance ? 1 : 0, rh: taken, gm: game && !game.solo && !game.leaving ? [GM.findIndex(x => x.id === game.id), game.seed] : 0, gd: gamesDone, sm: smDeco });
-  else o.in = state === 'intro' ? 0 : 1;   // yigit sahnaga kirdimi yoki hali kirish oynasidami
+  if (ROLE === 'her') Object.assign(o, { st: stage, q: quest, n: magicOn, ft: fight ? 1 : 0, b: bouquet.visible ? 1 : 0, r: ride ? (ride.down ? 2 : 1) : 0, bt: cruise ? 1 : 0, nt: noteKey, f: finalStep, d: dance ? 1 : 0, rh: taken, gm: game && !game.solo && !game.leaving ? [GM.findIndex(x => x.id === game.id), game.seed] : 0, gd: gamesDone, sm: smDeco });
+  else o.in = state === 'intro' && !entering ? 0 : 1;   // yigit sahnaga kirdimi yoki hali kirish oynasidami
   if (fight && !fight.solo) o.hs = hitsTaken;
   send(o);
 }
@@ -1443,6 +1446,7 @@ function switchPeer(o) {
   const better = o.t === 'hb' && (ROLE === 'her' ? o.in && !NET.pin : EARLY.includes(NET.stage) && !EARLY.includes(o.st));
   if (NET.peer && !quiet && !better) return false;
   if (NET.peer && ROLE === 'him' && finalOn) { location.reload(); return false; }   // u boshidan boshladi
+  if (NET.peer && ROLE === 'him') { joinHer = true; mateNote(''); }   // u sahifani yangiladi: yana yoniga o'tamiz
   NET.peer = o.id; NET.lastPosSeq = 0; other.net = null; return true;
 }
 function onNet(buf) {
@@ -1456,7 +1460,7 @@ function onNet(buf) {
   if ((o.t === 'p' || o.t === 'hb') && o.s > NET.lastPosSeq && (o.z < -180) === !!(game && game.arena && game.ready)) {   // biri parkda, biri ko'chada bo'lsa, joyi eskirgan
     NET.lastPosSeq = o.s;
     if (!other.net) { other.net = V3(o.x, o.y, o.z); other.pos.set(o.x, o.y, o.z); }
-    other.net.set(o.x, o.y, o.z); other.netH = o.h; if (o.t === 'p') other.netM = !!o.m; other.netT = performance.now();
+    other.net.set(o.x, o.y, o.z); other.netH = o.h; if (o.t === 'p') other.netM = o.m | 0; other.netT = performance.now();
   }
   if (o.t === 'ev' && (o.k === 'gs' || o.k === 'gend')) onGameMsg(o);
   else if (o.t === 'ev' && o.k === 'gask') { if (ROLE === 'her') gameAsked(o.g); }
@@ -1556,6 +1560,15 @@ async function waitPartner() {
   $('#waitIcon').textContent = '💚'; $('#waitTitle').textContent = `${C.fromName} keldi!`; $('#waitLead').textContent = 'Endi yo‘lga chiqsak bo‘ladi.'; hearts(18);
   await wait(1900); hide('#waitScr'); await wait(300);
 }
+let entering = false, dreaming = false;
+/* u yo'lga chiqdi: yigit ham shu zahoti xuddi shu sahnaga kiradi, ikkalasi yonma-yon boshlaydi */
+async function dreamTogether() {
+  if (dreaming || finalOn) return; closePeek(); if (fight || ride || cruise || game) return;
+  dreaming = true; hide('#boyScr'); hide('#waitScr'); state = 'arrive'; joinHer = false; jv.x = jv.y = 0;
+  $('#hud').classList.remove('play', 'on'); $('#action').classList.remove('on'); $('#hint').classList.remove('on'); beacon.visible = false;
+  me.pos.set(-.34, 0, 2); other.pos.set(.34, 0, 2); me.heading = other.heading = 0; me.moving = false; sendHB();
+  await enterScene(); dreaming = false;
+}
 async function enterScene() {
   setStage('dream'); const d = $('#dreamScr'), tx = $('#dreamTxt');
   for (let i = 0; i < 34; i++) { const f = document.createElement('div'); f.className = 'flake'; f.textContent = '❄'; f.style.cssText = `left:${Math.random() * 100}%;font-size:${8 + Math.random() * 18}px;opacity:${.3 + Math.random() * .6};animation-duration:${3 + Math.random() * 4}s;animation-delay:${-Math.random() * 6}s`; d.appendChild(f); }
@@ -1565,7 +1578,15 @@ async function enterScene() {
   state = 'arrive'; updatePartnerPill(); finalCam = { t: 0, sec: 5, fromP: V3(0, 24, -62), fromL: V3(0, 30, -245), to: { p: V3(0, 3.5, 9.2), l: V3(0, 1.2, -2) } }; hide('#dreamScr');
   await wait(5000); finalCam = null; d.querySelectorAll('.flake').forEach(f => f.remove()); startPlay();
 }
-$('#boyGo').onclick = async () => { playMusic(); keepAwake(); hide('#boyScr'); await wait(300); startPlay(); };
+$('#boyGo').onclick = async () => {
+  playMusic(); keepAwake(); hide('#boyScr');
+  if (NET.online && (NET.stage === 'wait' || NET.stage === 'dream')) {   // u kutib turibdi: birga boshlaymiz
+    const late = NET.stage === 'dream'; entering = true; sendHB(); $('#waitIcon').textContent = '💞'; $('#waitTitle').textContent = `${C.toName} seni kutib turibdi`; $('#waitLead').textContent = 'Hozir ikkalangiz birga yo‘lga chiqasiz.'; show('#waitScr'); hearts(18);
+    for (let i = 0; i < 60 && !dreaming && (late ? NET.stage === 'dream' : ['wait', 'dream'].includes(NET.stage)); i++) await wait(200);
+    hide('#waitScr'); entering = false; if (dreaming || state !== 'intro') return;
+  }
+  await wait(300); if (state === 'intro') startPlay();
+};
 
 /* ---------- vazifalar ---------- */
 const QUESTS = [
@@ -1593,16 +1614,25 @@ function startPlay() {
   quest = -1; setQuest(0);
   if (ROLE === 'her') setStage('paris'); else if (NET.online) applyHerState(NET.herState || {});
   const touch = matchMedia('(pointer:coarse)').matches;
-  $('#hint').textContent = (touch ? 'Joystik bilan yuring.' : 'Joystik yoki WASD / strelkalar bilan yuring.') + ' Birga yuringlar: katta yurak yo‘l ko‘rsatadi, ❄️ bilan esa qor otsa bo‘ladi';
+  $('#hint').textContent = (touch ? 'Joystik bilan yuring.' : 'Joystik yoki WASD / strelkalar bilan yuring.') + ' Yonma-yon tursangiz, qo‘l ushlab birga yurasizlar 💞';
   $('#hint').classList.add('on'); setTimeout(() => $('#hint').classList.remove('on'), 5000);
   updatePartnerPill();
   setTimeout(() => { if (state === 'play' && !fight && (ROLE === 'him' || partnerHere() || FREE)) toast('🎮 tugmasida oltita o‘yin bor, istagan payt birga o‘ynang', 5000); }, 15000);
 }
+let noteKey = '', mateKey = '';
+/* u xatni o'qiyotganda yigitda ham shu xat ochiq turadi, u yopsa yopiladi */
+function mateNote(key) {
+  if (key === mateKey) return; const had = mateKey; mateKey = key;
+  if (had && state !== 'note') hide('#noteScr');
+  if (!key || key === 'birthday' || !C.notes[key] || ['intro', 'arrive', 'note', 'menu'].includes(state) || finalOn) return;
+  jv.x = jv.y = 0; $('#noteText').textContent = fill(C.notes[key]); $('#noteSig').textContent = `💌 ${C.toName} hozir o‘qiyapti`; $('#keepBtn').textContent = 'Yopish'; $('#keepBtn').onclick = () => hide('#noteScr'); show('#noteScr');
+}
 function showNote(key, after) {
+  noteKey = key;
   state = 'note'; $('#hud').classList.remove('play'); $('#action').classList.remove('on');
   $('#noteText').textContent = fill(C.notes[key]); $('#noteSig').textContent = '— ' + C.fromName;
-  show('#noteScr'); send({ t: 'ev', k: 'note', note: key });
-  $('#keepBtn').onclick = async () => { $('#keepBtn').onclick = null; if (!collected.includes(key)) collected.push(key); saveProg(); hide('#noteScr'); await wait(350); after(); };
+  show('#noteScr'); send({ t: 'ev', k: 'note', note: key }); sendHB();
+  $('#keepBtn').onclick = async () => { $('#keepBtn').onclick = null; noteKey = ''; if (!collected.includes(key)) collected.push(key); saveProg(); sendHB(); hide('#noteScr'); await wait(350); after(); };
 }
 function resume() { state = 'play'; $('#hud').classList.add('play'); }
 $('#action').onclick = () => {
@@ -2446,14 +2476,14 @@ const gBox = new THREE.Group(), gLid = new THREE.Group(); gBox.position.set(0, 3
   gGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#ffc36b', transparent: true, opacity: .6, blending: THREE.AdditiveBlending, depthWrite: false })); gGlow.scale.setScalar(4); gGlow.position.y = .7; gBox.add(gGlow);
 }
 let cakeOn = 0, giftTimer = 0, testOpen = false, giftSeen = null;
-const giftOpen = () => TEST ? testOpen : isOpen();
+const giftOpen = () => TESTER && testOpen || isOpen();
 function giftStage() {
   if (finalStep >= 2) return; finalStep = 2; dance = null; live = null; fwRate = 0; hide('#danceBar'); $('#hud').classList.remove('dance'); hide('#finalScr');
   bouquet.visible = false; stand(1, -140.2); gBox.visible = true; camTo(CAM_GIFT, 2.6); setSky('❤');
   if (ROLE === 'her') { setStage('final'); LS.set(GIFT, JSON.stringify({ c: collected, r: taken, g: gamesDone, m: smDeco })); LS.del(PROG); }
   giftTick(); clearInterval(giftTimer); giftTimer = setInterval(giftTick, 250); setTimeout(() => { if (finalStep === 2) show('#finalScr'); }, 1900);
 }
-setInterval(() => { if (finalStep === 2) syncClock(); }, 300000); document.addEventListener('visibilitychange', () => { if (!document.hidden && finalStep === 2) syncClock(); });
+setInterval(() => { if (finalStep === 2) syncClock(); }, 300000); document.addEventListener('visibilitychange', () => { if (!document.hidden) syncClock(); });
 function giftTick() {
   if (finalStep !== 2) { clearInterval(giftTimer); return; }
   const o = giftOpen(); if (o !== giftSeen) { if (o && giftSeen === false) hearts(45); giftSeen = o; renderGift(o); }
@@ -2463,13 +2493,13 @@ function renderGift(o) {
   const c = $('#finalCard'), her = ROLE === 'her';
   if (o) c.innerHTML = her ? `<div class="eyebrow">${esc(DAY_TXT)} 🎂</div><h1 class="serif fh">${esc(fill(W.giftOpen))}</h1><div class="btnrow"><button class="btn primary" id="gfOpen">Ochish 🎁</button></div>`
     : `<div class="eyebrow">Tug‘ilgan kun</div><h1 class="serif fh">${esc(C.toName)} oxirgi sovg‘ani ochyapti… 🎁</h1>`;
-  else c.innerHTML = `<div class="eyebrow">${TEST ? '🧪 Sinov: ' + esc(DAY_TXT) + 'gacha shunday turadi' : 'Oxirgi sovg‘a'}</div><h1 class="serif fh">${esc(fill(W.gift))}</h1>
+  else c.innerHTML = `<div class="eyebrow">${TESTER ? '🧪 Faqat sizda ochiladi. ' + esc(C.toName) + 'da ' + esc(DAY_TXT) + 'gacha qulf' : 'Oxirgi sovg‘a'}</div><h1 class="serif fh">${esc(fill(W.gift))}</h1>
     <div id="count"><div><b id="cD">0</b><span>KUN</span></div><div><b id="cH">0</b><span>SOAT</span></div><div><b id="cM">0</b><span>DAQIQA</span></div><div><b id="cS">0</b><span>SONIYA</span></div></div><div id="teaser"></div>
-    <div class="btnrow">${her ? `<button class="btn ghost" id="gfLetters">💌 Xatlarim</button><button class="btn primary" id="gfTry">${TEST ? 'Shu kunni ko‘rish 🎂' : 'Ochish 🔒'}</button>` : ''}</div><div class="btnrow" style="margin-top:8px;min-height:0"><button class="btn ghost" id="gfAgain">❄️ Yana sayr qilish</button></div>`;
+    <div class="btnrow">${her ? `<button class="btn ghost" id="gfLetters">💌 Xatlarim</button><button class="btn primary" id="gfTry">${TESTER ? '🧪 Shu kunni ko‘rish' : 'Ochish 🔒'}</button>` : ''}</div><div class="btnrow" style="margin-top:8px;min-height:0"><button class="btn ghost" id="gfAgain">❄️ Yana sayr qilish</button></div>`;
   if ($('#gfAgain')) $('#gfAgain').onclick = () => location.reload();
   if ($('#gfLetters')) $('#gfLetters').onclick = showLetters;
   if ($('#gfTry')) $('#gfTry').onclick = () => {
-    if (TEST) { testOpen = true; giftTick(); return; }
+    if (TESTER) { testOpen = true; giftTick(); return; }
     c.classList.remove('shake'); c.offsetWidth; c.classList.add('shake'); $('#teaser').textContent = fill(W.tease[peeks++ % W.tease.length]); send({ t: 'ev', k: 'peek', n: peeks });
   };
   if ($('#gfOpen')) $('#gfOpen').onclick = () => { if (finalStep !== 2) return; openGift(); send({ t: 'ev', k: 'gopen' }); sendHB(); };
@@ -2580,6 +2610,8 @@ function himOnNet(o) {
   if (o.t === 'hb') {
     const prev = NET.stage; NET.stage = o.st; NET.herState = o;
     if (prev !== o.st) { updatePartnerPill(); if (o.st === 'paris' && prev !== 'final' && prev !== 'dance') { joinHer = true; if (state === 'note' || (ride && ride.solo) || (cruise && cruise.solo) || (fight && fight.solo) || (game && game.solo) || state === 'menu') closePeek(); } }   // u kirdi: yolg'iz sinov to'xtaydi, yoniga o'tamiz
+    if (o.st === 'dream' && prev !== 'dream' && (state !== 'intro' || entering)) dreamTogether();
+    mateNote(o.nt || '');
     applyHerState(o);
   }
   if (o.t !== 'ev') return;
@@ -2673,6 +2705,22 @@ function perfTick(now) {
   }
 }
 let joinHer = true;
+/* birga yurish: yonida turganda biri yursa, joystikka tegmagan ikkinchisi qo'lidan ushlab yonida boradi.
+   m: 0 to'xtagan, 1 o'zi yuryapti, 2/3 sherigining o'ng/chap yonida ergashyapti */
+let follow = 0, sentM = 0, ledT = -1e9, led0 = -1e9, ledSide = 0; const HAND = .68;
+const beside = (a, s) => [a.pos.x + Math.cos(a.heading) * HAND * s, a.pos.z - Math.sin(a.heading) * HAND * s];
+function followMate(dt, now) {
+  const lead = other.netM === 1 && now - other.netT < 700, d = mateDist();
+  if (!partnerHere() || !other.net || fight || game || d > 7 || (!follow && (!lead || d > 2.6))) { follow = 0; return; }
+  const side = (me.pos.x - other.pos.x) * Math.cos(other.heading) - (me.pos.z - other.pos.z) * Math.sin(other.heading);
+  if (!follow) { const s0 = (me.pos.x - other.pos.x) * Math.cos(other.netH) - (me.pos.z - other.pos.z) * Math.sin(other.netH); follow = (Math.abs(s0) > .15 ? s0 > 0 : ROLE === 'her') ? 1 : -1; }
+  let [x, z] = beside(other, follow), k = Math.hypot(x - me.pos.x, z - me.pos.z);
+  if (k > 1.1 && Math.abs(side) > .3 && side * follow < 0) { follow = -follow; [x, z] = beside(other, follow); k = Math.hypot(x - me.pos.x, z - me.pos.z); }   // u orqaga burilsa, yaqin tomonda qolamiz
+  if (!lead && k < .06) { me.heading = other.heading; follow = 0; return; }
+  const st = Math.min(k, dt * Math.min(7, Math.max(2.2, k * 9))), ox = me.pos.x, oz = me.pos.z; if (k > .001) { me.pos.x += (x - ox) / k * st; me.pos.z += (z - oz) / k * st; collide(me.pos); }
+  const went = Math.hypot(me.pos.x - ox, me.pos.z - oz); me.moving = lead ? went > dt * .4 : went > dt * .3; if (!lead && !me.moving) { follow = 0; return; }
+  me.heading = angLerp(me.heading, k > .9 ? Math.atan2(x - ox, z - oz) : other.heading, Math.min(1, dt * 10));
+}
 function goToHer() {
   me.pos.set(other.net.x - .7, other.net.y, other.net.z); other.pos.copy(other.net);
   camera.position.set(0, me.pos.y + 3.5, me.pos.z + 7.2); camLook.set(0, me.pos.y + 1.2, me.pos.z - 4);
@@ -2682,10 +2730,10 @@ function loop() {
   const dt = Math.min(clock.getDelta(), .1), t = clock.elapsedTime, now = performance.now();
   perfTick(now);
   me.moving = false;
-  if (NET.online && now - NET.lastSeen > 12000) { NET.online = false; NET.pin = false; other.net = null; updatePartnerPill(); }
+  if (NET.online && now - NET.lastSeen > 12000) { NET.online = false; NET.pin = false; other.net = null; updatePartnerPill(); mateNote(''); }
 
   // u endi kirganda (yoki sahifa yangilanganda) bir marta uning yoniga o'tadi, keyin erkin yuradi
-  if (joinHer && state === 'play' && ROLE === 'him' && partnerHere() && other.net && !fight && !cruise && NET.herState && NET.herState.st === 'paris') { joinHer = false; if (Math.hypot(me.pos.x - other.net.x, me.pos.z - other.net.z) > 11) goToHer(); }
+  if (joinHer && state === 'play' && ROLE === 'him' && partnerHere() && other.net && !fight && !cruise && NET.herState && NET.herState.st === 'paris') { joinHer = false; if (Math.hypot(me.pos.x - other.net.x, me.pos.z - other.net.z) > 3) goToHer(); }
   updateFight(now);
   if (state === 'play') {
     let ix = jv.x + ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0);
@@ -2694,11 +2742,14 @@ function loop() {
     const l = Math.hypot(ix, iz); if (l > 1) { ix /= l; iz /= l; }
     if (camYaw > .01) { const sn = Math.sin(camYaw), cs = Math.cos(camYaw), x = ix; ix = x * cs - iz * sn; iz = iz * cs + x * sn; }
     if (l > .12) {
-      me.moving = true; const sp = 4.6;
+      if (now - ledT > 400) {   // yurishni boshladim: sherik yonimda bo'lsa, javobi yetib kelguncha ham birga ko'rinadi
+        const h = Math.atan2(ix, iz), sd = (other.pos.x - me.pos.x) * Math.cos(h) - (other.pos.z - me.pos.z) * Math.sin(h); led0 = now; ledSide = partnerHere() && !other.netM && mateDist() < 2.4 ? (Math.abs(sd) > .15 ? sd > 0 : ROLE === 'him') ? 1 : -1 : 0;
+      }
+      follow = 0; ledT = now; me.moving = true; const sp = 4.6;
       const ox = me.pos.x, oz = me.pos.z; me.pos.x += ix * sp * dt; me.pos.z += iz * sp * dt; collide(me.pos); keepTogether(ox, oz);
       if (me.pos.x === ox && me.pos.z === oz) me.moving = false;
       me.heading = angLerp(me.heading, Math.atan2(ix, iz), Math.min(1, dt * 10));
-    }
+    } else followMate(dt, now);
     me.pos.y = groundY(me.pos.z);
     for (let i = 0; i < rHearts.length; i++) if (!(taken >> i & 1) && Math.hypot(me.pos.x - R_POS[i][0], me.pos.z - R_POS[i][1]) < 1.25) takeReason(i, true);
     const btn = $('#action'); let label = '';
@@ -2719,17 +2770,24 @@ function loop() {
 
   if (game) updateGame(dt, now, t);
 
+  let held = false;
   // sherik: onlayn bo'lsa tarmoqdan, bo'lmasa (qizda) yonida yuradi
   if ((!ride || ride.solo) && (!cruise || cruise.solo) && !(game && game.pose && game.ready) && !finalOn) {
     if (partnerHere() && other.net) {
       other.root.visible = other.seen = true;
-      if (other.pos.distanceTo(other.net) > 9) other.pos.copy(other.net); else {
-        const lead = other.netM ? Math.min(.18, (now - other.netT) / 1000) * 4.6 : 0, nx = other.net.x + Math.sin(other.netH) * lead, nz = other.net.z + Math.cos(other.netH) * lead;   // xabarlar orasida yurishni davom ettiradi
+      if ((other.netM > 1 && now - ledT < 700 && now - other.netT < 1500 || !other.netM && ledSide && now - led0 < 800 && now - ledT < 100) && state === 'play' && !fight && !game && mateDist() < 7) {   // u mening yonimda ergashyapti: kechikishsiz, aynan yonimda ko'rsatamiz
+        const [x, z] = beside(me, other.netM ? other.netM === 2 ? 1 : -1 : ledSide), dx = x - other.pos.x, dz = z - other.pos.z, d = Math.hypot(dx, dz), st = Math.min(d, dt * Math.max(5, d * 9)); if (d > .001) { other.pos.x += dx / d * st; other.pos.z += dz / d * st; }
+        other.pos.y = groundY(other.pos.z); other.heading = angLerp(other.heading, me.heading, Math.min(1, dt * 10)); other.moving = me.moving || d > .15; held = true;
+      } else if (other.pos.distanceTo(other.net) > 9) other.pos.copy(other.net); else {
+        const lead = other.netM ? Math.min(.18, (now - other.netT) / 1000) * 4.6 : 0; let nx = other.net.x + Math.sin(other.netH) * lead, nz = other.net.z + Math.cos(other.netH) * lead;   // xabarlar orasida yurishni davom ettiradi
+        if (other.netM === 1 && now - ledT < 500 && state === 'play' && !fight && !game && Math.cos(other.netH - me.heading) > .85) {   // ikkalasi bir tomonga yuryapti: tarmoq kechikishi sherikni orqada ko'rsatmasin
+          const fx = Math.sin(me.heading), fz = Math.cos(me.heading), b = (me.pos.x - nx) * fx + (me.pos.z - nz) * fz; if (b > 0 && b < 2.4) { nx += fx * b; nz += fz * b; }
+        }
         const dx = nx - other.pos.x, dz = nz - other.pos.z, d = Math.hypot(dx, dz), st = Math.min(d, dt * Math.max(4.8, d * 6)); if (d > .001) { other.pos.x += dx / d * st; other.pos.z += dz / d * st; }
         other.pos.y += (other.net.y - other.pos.y) * Math.min(1, dt * 10);
       }
-      other.heading = angLerp(other.heading, other.netH, Math.min(1, dt * 10));
-      other.moving = Math.hypot(other.net.x - other.pos.x, other.net.z - other.pos.z) > .12 || (other.netM && now - other.netT < 500);
+      if (!held) other.heading = angLerp(other.heading, other.netH, Math.min(1, dt * 10));
+      if (!held) other.moving = Math.hypot(other.net.x - other.pos.x, other.net.z - other.pos.z) > .12 || (other.netM && now - other.netT < 500);
     } else if (fight && fight.solo) {   // yigitning yolg'iz sinovi: Saida o'rnida kompyuter
       other.root.visible = true; other.pos.set(Math.sin(t * .9) * 3.2, 0, -72 + Math.sin(t * .6) * 1.5); other.moving = true; other.heading = Math.cos(t * .9) > 0 ? Math.PI / 2 : -Math.PI / 2;
     } else if (ROLE === 'her' && FREE && fight) {   // zaxira rejim: qorbo'ronda kompyuter
@@ -2742,13 +2800,13 @@ function loop() {
       other.pos.y = groundY(other.pos.z);
       other.heading = angLerp(other.heading, me.heading, Math.min(1, dt * 10));
       other.moving = before.distanceTo(other.pos) > dt * .8;
-    } else { other.moving = false; other.root.visible = ROLE === 'her' && !!other.seen; }
+    } else { other.moving = false; other.root.visible = ROLE === 'her' ? !!other.seen : state === 'arrive'; }
   }
 
   // o'z joylashuvimni yuborish
-  if (NET.clients.length && (state === 'play' || state === 'final' || (ride && ride.solo) || (cruise && cruise.solo) || (game && game.ready && !game.pose && !game.leaving)) && now - lastSend > 110 && (lastSent.distanceTo(me.pos) > .02 || now - lastSend > 1000)) {
-    lastSend = now; lastSent.copy(me.pos);
-    send({ t: 'p', x: +me.pos.x.toFixed(2), y: +me.pos.y.toFixed(2), z: +me.pos.z.toFixed(2), h: +me.heading.toFixed(2), m: me.moving ? 1 : 0 });
+  if (NET.clients.length && (state === 'play' || state === 'final' || (ride && ride.solo) || (cruise && cruise.solo) || (game && game.ready && !game.pose && !game.leaving)) && now - lastSend > 110 && (lastSent.distanceTo(me.pos) > .02 || now - lastSend > 1000 || (me.moving ? follow ? follow > 0 ? 2 : 3 : 1 : 0) !== sentM)) {
+    lastSend = now; lastSent.copy(me.pos); sentM = me.moving ? follow ? follow > 0 ? 2 : 3 : 1 : 0;
+    send({ t: 'p', x: +me.pos.x.toFixed(2), y: +me.pos.y.toFixed(2), z: +me.pos.z.toFixed(2), h: +me.heading.toFixed(2), m: sentM });
   }
 
   if (ride) updateRide(now); else { wheelSpin += dt * .09; placeWheel(); }
@@ -2760,6 +2818,7 @@ function loop() {
   for (const m of roadGlow) { m.opacity = .75 * cityK; m.visible = high; } cityMat.emissiveIntensity = .8 + .9 * cityK;
   for (const l of labels) { const o = l.material.opacity += ((ride && ride.top && state !== 'note' ? .95 : 0) - l.material.opacity) * Math.min(1, dt * 1.6); l.visible = o > .02; }
   if (finalOn) { A.her.moving = A.him.moving = false; other.root.visible = ROLE === 'her' || NET.online; }
+  if (me.moving && other.moving && mateDist() < 1.15) other.walkPh += Math.atan2(Math.sin(me.walkPh - other.walkPh), Math.cos(me.walkPh - other.walkPh)) * Math.min(1, dt * 6);   // qadamlari ham bir maromda
   animateActor(A.her, A.him, dt); animateActor(A.him, A.her, dt); if (cruise && cruise.ready) sitPose(); if (game) gamePose(dt, now);
   if (dance) updateDance(now); if (gBox.visible) updateGift(now, t);
   for (let i = 0; i < rHearts.length; i++) if (rHearts[i].visible) rHearts[i].position.y = 1.5 + Math.sin(t * 2.4 + i) * .14;
@@ -2878,7 +2937,7 @@ if (ROLE === 'her') {
   if (g0) { $('#giftBtn').textContent = isOpen() ? '🎂 Oxirgi sovg‘ani ochish' : '🎁 Oxirgi sovg‘a yoniga'; $('#giftBtn').style.display = 'block'; $('#giftBtn').onclick = () => continueGift(g0); }
   show('#envScr'); sendHB();
 }
-else { $('#boyHello').textContent = `Salom, ${C.fromName}!`; $('#boyEye').textContent = `${C.fromName} uchun kirish`; $('#boyLead').textContent = `Sen istagan joyingda erkin yurasan. ${C.toName} esa sensiz yura olmaydi: uning sayri sen kirganingda boshlanadi.` + (isOpen() ? '' : ` Oxirgi bosqich (tort va tug‘ilgan kun xati) ${DAY_TXT} soat 00:00 da ochiladi: ${countParts()[0]} kun ${countParts()[1]} soat qoldi.`); show('#boyScr'); updatePartnerPill(); }
+else { $('#boyHello').textContent = `Salom, ${C.fromName}!`; $('#boyEye').textContent = `${C.fromName} uchun kirish`; $('#boyLead').textContent = `Sen istagan joyingda erkin yurasan. ${C.toName} esa sensiz yura olmaydi: sen kirganingda ikkalangiz bir vaqtda, yonma-yon boshlaysiz.` + (isOpen() ? '' : ` Oxirgi bosqich (tort va tug‘ilgan kun xati) ${DAY_TXT} soat 00:00 da ochiladi: ${countParts()[0]} kun ${countParts()[1]} soat qoldi.`); show('#boyScr'); updatePartnerPill(); }
 </script>
 </body>
 </html>
