@@ -49,14 +49,6 @@ window.CONFIG = {
     "Ideal oqshom qanaqa? | Uyda kino 🎬 | Qorli sayr ❄️ | Shinam kafe ☕",
     "Kim qo‘rqinchli kinodan ko‘proq qo‘rqadi?"
   ],
-  gifts: [                      // sovg'a ovidagi 6 ta kupon
-    "Kupon: istagan paytingda bitta uzun quchoq 🤗",
-    "Kupon: bu safar kinoni sen tanlaysan 🎬",
-    "Kupon: bitta bahsda so‘zsiz sen haqsan 😄",
-    "Kupon: men damlagan issiq choy ☕",
-    "Kupon: yarim soat faqat seni tinglayman 👂",
-    "Kupon: birga qorda uzoq sayr ❄️"
-  ],
   sky: ["❤", "{toName}", "Seni sevaman", "❤"],   // raqs paytida osmonda chiqadi
   wish:     "Tug‘ilgan kuning muborak, {toName}! 🎂",
   question: "Keyingi tug‘ilgan kuningda ham yoningda bo‘laymi?",
@@ -74,7 +66,7 @@ window.CONFIG = {
     giftOpen:"{toName}, bugun sening kuning! Oxirgi sovg‘ani och 🎁",
     cake:    "Ko‘zingni yum, tilak tila va shamlarni puflab o‘chir 🕯️",
     cakeSky: "26 · 01",
-    ends:    ["Uni ikkalangiz birga chizdingiz 💗", "Endi u ko‘chada, charxpalakdan keyin sizlarni kutib turadi ⛄", "Kuponlar haqiqiy. Istagan payting {fromName}ga eslat 😉"],
+    ends:    ["Uni ikkalangiz birga chizdingiz 💗", "Endi u ko‘chada, charxpalakdan keyin sizlarni kutib turadi ⛄", "Qor ostidagi oltita sovg‘ani ham topdingiz 💗"],
     quizEnd: ["Fikringiz ham bir xil yuradi 💗", "Bir-biringizni yaxshi bilasiz. Qolganini gaplashib olasiz 😉", "Har xilsiz, shuning uchun ham qiziqsiz 😄"],
     beatEnd: ["Yuraklaringiz bir maromda uryapti 💗", "Chiroyli chiqdi! Yana bir bor raqsga tushamizmi?", "Muhimi natija emas, birga raqs 😄"],
     photos:  ["Bizning ko‘chamiz ❄️", "Eyfel ro‘parasida ✨", "Charxpalak yonida 🎡"]
@@ -513,7 +505,7 @@ const GROUPS = [
     ['reasons', '💗 Uni nega sevasiz: 7 ta sabab (har qatorda bittadan)', 'list'], ['sky', '✨ Raqs paytida osmonda chiqadigan so‘zlar (har qatorda bittadan)', 'list']]],
   ['🎂 Tug‘ilgan kun (oxirgi bosqich)', [['words.gift', 'Qulflangan sovg‘a yonidagi yozuv', 'text'], ['words.wait', 'Sanoq tagidagi gap: 1) 3 kundan ko‘p, 2) 2 kun, 3) 1 kun, 4) shu kuni', 'fix'], ['words.tease', 'Ochishga urinsa chiqadigan gaplar (har qatorda bittadan)', 'list'], ['words.giftOpen', 'Tug‘ilgan kuni: sovg‘ani ochishdan oldin', 'text'],
     ['candles', 'Necha yoshga to‘ladi (shamlar soni)', 'num'], ['wish', 'Tort ustidagi tabrik', 'text'], ['words.cake', 'Tort yonidagi gap', 'text'], ['words.cakeSky', 'Shamlar o‘chganda osmondagi yozuv', 'line'], ['notes.birthday', '🎂 Tug‘ilgan kun xati', 'text'], ['question', 'Oxirgi savol', 'text'], ['ending', '«Ha» degandan keyingi gap', 'text']]],
-  ['🎮 O‘yinlar', [['quiz', '💞 «Bizni bilasanmi?» savollari (har qatorda bittadan; o‘z javoblaringiz bo‘lsa: Savol | javob | javob)', 'list'], ['gifts', '🎁 Sovg‘a ovidagi 6 ta kupon (har qatorda bittadan)', 'list'],
+  ['🎮 O‘yinlar', [['quiz', '💞 «Bizni bilasanmi?» savollari (har qatorda bittadan; o‘z javoblaringiz bo‘lsa: Savol | javob | javob)', 'list'],
     ['words.ends', 'O‘yin tugaganda: 1) muz, 2) qorbobo, 3) sovg‘a ovi', 'fix'], ['words.quizEnd', 'Savollar natijasi: 1) yuqori, 2) o‘rtacha, 3) past', 'fix'], ['words.beatEnd', 'Ritm raqsi natijasi: 1) yuqori, 2) o‘rtacha, 3) past', 'fix'], ['words.photos', 'Yig‘iladigan 3 ta rasm nomi', 'fix']]],
   ['💬 Sahifadagi boshqa so‘zlar', [['words.env', 'Konvert ustidagi yozuv', 'text'], ['words.invite', 'Taklifnoma matni', 'text'], ['words.inviteQ', 'Taklifnoma savoli', 'line'], ['words.dream', 'Sahnaga kirishdagi 2 ta yozuv', 'fix'], ['words.quests', '6 ta manzil nomi (tartibini saqlang)', 'fix'],
     ['words.after', 'Yo‘l-yo‘lakay gaplar: 1) kafedan, 2) gullardan keyin, 3) charxpalak tepasida, 4) undan keyin, 5) raqs oldidan', 'fix']]]
@@ -534,7 +526,7 @@ function applyText(t) {
 const toVal = (t, v) => t === 'list' ? v.split('\n').map(x => x.trim()).filter(Boolean) : t === 'fix' ? v.split('\n').map(x => x.trim()) : t === 'num' ? +v : v.trim();
 /* tahrirlash oynasidagi qoralama shu telefonda saqlanadi; eski namunaviy matnlar tashlab yuboriladi */
 const DRAFT = 'tk_draft', OLD_SAMPLE = ['Yigiting', 'Jasur', 'Malika', 'Bu kafe bizni kutib', 'Atirgullar qizil, osmon', 'Har aylanishda seni qaytadan tanlayman', 'Tug‘ilgan kuning muborak, {toName}! Sen dunyoga kelgan kun — mening eng sevimli bayramim. Har bir', 'Parijni men bilan', 'Kelishdik! Bu hali', '❤\n{toName}\n26 · '];
-function readDraft() { let d = null; try { d = JSON.parse(LS.get(DRAFT)); } catch (e) { } if (!d || typeof d !== 'object') return null; for (const k in d) if (OLD_SAMPLE.some(x => String(d[k]).startsWith(x))) delete d[k]; return d; }
+function readDraft() { let d = null; try { d = JSON.parse(LS.get(DRAFT)); } catch (e) { } if (!d || typeof d !== 'object') return null; for (const k in d) if (OLD_SAMPLE.some(x => String(d[k]).startsWith(x))) delete d[k]; if (d['words.ends']) d['words.ends'] = String(d['words.ends']).replace(/^Kuponlar haqiqiy.*$/m, C.words.ends[2]); return d; }
 applyText(PACK.text);
 let draftOn = false; if (TEST) { const d = readDraft(); if (d) { const o = {}; for (const [k, , t] of FIELDS) if (d[k] != null) setP(o, k, toVal(t, String(d[k]))); applyText(o); draftOn = true; } }   // sinov havolasi shu telefondagi qoralamani ko'rsatadi
 const W = C.words;
@@ -2267,8 +2259,8 @@ hunt: {
   text(g) { let n = 0; for (let i = 0; i < 6; i++) n += g.got >> i & 1; qText(`🎁 Topildi: ${n}/6`); return n; },
   add(g, bits, mine) {
     const nw = bits & ~g.got & 63; if (!nw) return; g.got |= nw; popQuest(); if (navigator.userActivation?.hasBeenActive) try { navigator.vibrate?.(60); } catch (e) { }
-    for (let i = 0; i < 6; i++) if (nw >> i & 1) { const [x, z] = g.p[i]; giftBox[i].position.set(x, AY - .5, PZ + z); giftBox[i].visible = true; g.open[i] = performance.now(); puff(V3(x, AY + .2, PZ + z), 14); toast((mine || g.solo ? '🎁 ' : `${mateName} topdi 🎁 `) + fill(C.gifts[i % C.gifts.length]), 5500); }
-    if (this.text(g) === 6) { hearts(26); finishGame('🎁', 'Hammasi topildi!', fill(W.ends[2]), 5600); }
+    for (let i = 0; i < 6; i++) if (nw >> i & 1) { const [x, z] = g.p[i]; giftBox[i].position.set(x, AY - .5, PZ + z); giftBox[i].visible = true; g.open[i] = performance.now(); puff(V3(x, AY + .2, PZ + z), 14); hearts(12); toast(mine || g.solo ? 'Topdingiz! 🎁' : `${mateName} topdi 🎁`, 2200); }
+    if (this.text(g) === 6) { hearts(26); finishGame('🎁', 'Hammasi topildi!', fill(W.ends[2]), 2600); }
   },
   pack: g => ({ b: g.got }), recv(g, o) { this.add(g, o.b | 0, false); },
   tick(g, dt, now) {
