@@ -121,6 +121,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1c1424;font-family:Nu
 /* kartochka */
 .card{background:var(--paper);border-radius:20px;padding:26px 24px 22px;width:min(86vw,360px);text-align:center;box-shadow:0 20px 50px rgba(40,10,30,.38);position:relative;transform:translateY(18px) scale(.96);transition:transform .6s cubic-bezier(.2,.9,.3,1.2)}
 .screen.on .card,.screen.on .note{transform:none}
+#inviteScr .card,#cakeScr .card,#finalCard{max-height:calc(100vh - 56px);max-height:calc(100dvh - 56px);overflow-y:auto;touch-action:pan-y}
 .eyebrow{font-size:11px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase;font-weight:800}
 .serif{font-family:'Cormorant Garamond',Georgia,serif}
 h1.serif{font-size:36px;margin:8px 0 2px;line-height:1.05;font-weight:600}
@@ -161,6 +162,8 @@ h1.serif{font-size:36px;margin:8px 0 2px;line-height:1.05;font-weight:600}
 #musicToggle.playing{animation:spin 3s linear infinite}
 #ytWrap{width:200px;height:113px;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.35);background:#000}
 #music:not(.open) #ytWrap{position:fixed;left:-9999px;top:0}
+.reading #music #ytWrap{position:fixed;left:-9999px;top:0}
+.reading #musicTip{display:none!important}   /* xat o'qilayotganda musiqa oynasi matnni to'smasin */
 #musicTip{display:none;background:rgba(30,18,32,.82);color:#fff;font-size:12px;font-weight:800;padding:6px 10px;border-radius:10px}
 #music.open #musicTip.on{display:block}
 #partner{position:absolute;top:calc(58px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(30,18,32,.72);color:#fff;font-size:12.5px;font-weight:800;padding:7px 14px;border-radius:999px;white-space:nowrap;opacity:0;transition:opacity .4s}
@@ -246,6 +249,13 @@ h1.serif{font-size:36px;margin:8px 0 2px;line-height:1.05;font-weight:600}
 .note{width:min(86vw,350px);background:#fbf6ee;border-radius:6px;padding:20px 24px 22px;box-shadow:0 22px 50px rgba(30,10,20,.45);transform:translateY(18px) rotate(-2deg);transition:transform .6s cubic-bezier(.2,.9,.3,1.2);text-align:center}
 .screen.on .note{transform:rotate(-1.5deg)}
 .note-heart{color:var(--rose);font-size:22px}
+#noteScr .note{display:flex;flex-direction:column;max-height:calc(100vh - 72px);max-height:calc(100dvh - 72px);position:relative}
+#noteScr .note>*{flex:none}
+#noteScr .note p{flex:0 1 auto;min-height:34px;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;background-attachment:local}
+#noteScr .note.long p{font-size:23px;line-height:29px;background-image:repeating-linear-gradient(transparent 0 28px,#eadfce 28px 29px)}
+#noteScr #keepBtn{align-self:center}
+#noteMore{display:none;font-size:12px;font-weight:800;color:var(--rose);text-align:center;margin:0 0 4px;animation:pulse 1.8s infinite}
+#noteScr .note.more #noteMore{display:block}
 .note p{white-space:pre-line;font-family:Caveat,cursive;font-size:27px;line-height:34px;margin:4px 0 6px;color:#3b2a30;text-align:left;background:repeating-linear-gradient(transparent 0 33px,#eadfce 33px 34px)}
 .sig{font-family:Caveat,cursive;font-size:24px;color:var(--rose);text-align:right;margin-bottom:14px}
 
@@ -281,7 +291,7 @@ h1.serif{font-size:36px;margin:8px 0 2px;line-height:1.05;font-weight:600}
 <body>
 <canvas id="c"></canvas>
 
-<div id="loader" class="screen on"><div class="h">💌</div><div id="loadMsg" style="margin-top:10px;text-align:center;max-width:300px;line-height:1.5">yuklanmoqda…</div><button class="btn primary" id="retryBtn">Qayta urinish</button></div>
+<div id="loader" class="screen on"><div class="h">💌</div><div id="loadMsg" style="margin-top:10px;text-align:center;max-width:300px;line-height:1.5">yuklanmoqda…</div><button class="btn primary" id="retryBtn">Qayta urinish</button><button class="btn ghost" id="plainBtn" style="display:none;margin-top:12px">Tayyor matnlar bilan ochish</button></div>
 
 <!-- 1. Konvert -->
 <div id="envScr" class="screen veil">
@@ -353,6 +363,7 @@ h1.serif{font-size:36px;margin:8px 0 2px;line-height:1.05;font-weight:600}
   <div class="note">
     <div class="note-heart">♥</div>
     <p id="noteText"></p>
+    <div id="noteMore">↓ davomi bor, pastga suring</div>
     <div class="sig" id="noteSig"></div>
     <button class="btn primary" id="keepBtn">Saqlab qo‘yish 💌</button>
   </div>
@@ -376,7 +387,8 @@ h1.serif{font-size:36px;margin:8px 0 2px;line-height:1.05;font-weight:600}
     <div class="eyebrow" id="boyEye"></div>
     <h1 class="serif" id="boyHello"></h1>
     <p class="lead" id="boyLead"></p>
-    <div class="btnrow"><button class="btn ghost" id="boyPhotos">🎁 Sovg‘ani tayyorlash</button><button class="btn primary" id="boyGo">Kirish 💚</button></div>
+    <div class="btnrow"><button class="btn ghost" id="boyPhotos">🎁 Sovg‘ani tayyorlash</button><button class="btn ghost" id="boyLinks" style="display:none">🔗 Havolalar</button><button class="btn primary" id="boyGo">Kirish 💚</button></div>
+    <div class="step" id="boyWarn" style="display:none"></div>
     <div class="step center" id="boyLive"></div>
   </div>
 </div>
@@ -396,12 +408,12 @@ h1.serif{font-size:36px;margin:8px 0 2px;line-height:1.05;font-weight:600}
         <div class="lnk"><button class="btn ghost" id="dlAgain">⬇ Qayta yuklab olish</button></div></div>
       <div class="step"><b>2.</b> Shu faylni GitHub'dagi <i>taklifnoma</i> repongizga yuklang: sahifa ochilganda faylni tanlang va <i>Commit changes</i> ni bosing. 1–2 daqiqadan keyin yangi matnlar saytda chiqadi. Fayl nomi aynan <code>xatlar.enc</code> bo‘lsin.
         <div class="lnk"><a class="btn primary" id="ghUpload" target="_blank" rel="noopener">GitHub'ni ochish ↗</a></div></div>
-      <div class="step"><b>3.</b> Endi faqat shu havolalardan foydalaning. Maxfiy kalit havolaning <code>#</code> belgisidan keyingi qismida, u hech qayerga yuborilmaydi. Havolalarni boshqa hech kimga bermang.
+    </div>
+      <div class="step" id="linkBox" style="display:none"><b>🔗 Havolalar.</b> Endi faqat shu havolalardan foydalaning. Maxfiy kalit havolaning <code>#</code> belgisidan keyingi qismida, u hech qayerga yuborilmaydi. Havolalarni boshqa hech kimga bermang.
         <div style="margin-top:8px">💗 Uning havolasi:</div><div class="lnk"><input id="herLink" readonly><button class="btn ghost" data-copy="herLink">Nusxa</button></div>
         <div style="margin-top:8px">🧪 Sinov havolasi (uning tomonini yolg‘iz va sanoqni kutmasdan ko‘rish, faqat o‘zingiz uchun):</div><div class="lnk"><input id="testLink" readonly><button class="btn ghost" data-copy="testLink">Nusxa</button></div>
         <div style="margin-top:8px">🆘 Zaxira havola (shu kuni siz kira olmay qolsangiz, unga shuni yuboring: sayr yolg‘iz ham ishlaydi):</div><div class="lnk"><input id="freeLink" readonly><button class="btn ghost" data-copy="freeLink">Nusxa</button></div>
         <div style="margin-top:8px">💚 Sizning havolangiz:</div><div class="lnk"><input id="hisLink" readonly><button class="btn ghost" data-copy="hisLink">Nusxa</button></div></div>
-    </div>
   </div>
 </div>
 
@@ -448,7 +460,7 @@ if (HASH.yigit) LS.set('tk_him', '1');
 
 /* shifrlash: AES-GCM */
 const b64u = { enc: a => { let r = ''; for (const c of a) r += String.fromCharCode(c); return btoa(r).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }, dec: s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)) };
-let KEY = HASH.k || (ROLE === 'him' ? LS.get('tk_key') : '') || '';
+let KEY = HASH.k || LS.get('tk_key') || '';   // kalitli havola bir marta ochilgan telefonda qisqa havola ham ishlaydi
 const aesKey = k => crypto.subtle.importKey('raw', b64u.dec(k), 'AES-GCM', false, ['encrypt', 'decrypt']);
 async function seal(obj) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -464,7 +476,6 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
 /* tahrirlangan matnlar paketi. st: ok | none (fayl yo'q) | nokey | bad (kalit mos emas) | net */
 async function loadPack() {
   if (!window.crypto || !crypto.subtle) return { st: 'none' };
-  if (!KEY && ROLE === 'her') return { st: 'nokey' };
   let buf = null, st = 'net';
   for (let i = 0; i < 3 && !buf; i++) {
     try {
@@ -494,7 +505,12 @@ setInterval(() => { if (tSrv == null) syncClock(); }, 4000);
 
 const [PACK] = await Promise.all([loadPack(), Promise.race([syncClock(), pause(5000)])]);
 $('#retryBtn').onclick = () => location.reload();
-if (ROLE === 'her' && KEY && (PACK.st === 'net' || PACK.st === 'bad')) {
+if (PACK.st === 'ok' && KEY) LS.set('tk_key', KEY);
+if (ROLE === 'her' && (PACK.st === 'nokey' || PACK.st === 'bad' && !HASH.k)) {
+  // kalitsiz havola: tayyor matnlarni indamay ko'rsatmaymiz
+  $('#loadMsg').textContent = LS.get('tk_him') === '1' ? 'Bu havolada maxfiy kalit yo‘q, shuning uchun o‘zingiz yozgan xatlar ochilmaydi. Kalitli havolani xatlarni saqlagan brauzeringizdan oling: «🔗 Havolalar» tugmasi.' : `Havola to‘liq emas ekan, shuning uchun ${C.fromName} yozgan xatlar ochilmayapti. Undan to‘liq havolani so‘rang 💗`;
+  $('#plainBtn').style.display = 'block'; await new Promise(r => { $('#plainBtn').onclick = r; }); $('#plainBtn').style.display = 'none';
+} else if (ROLE === 'her' && KEY && (PACK.st === 'net' || PACK.st === 'bad')) {
   // noto'g'ri ismlar bilan ochilgandan ko'ra, qayta urinish yaxshiroq
   $('#loadMsg').textContent = PACK.st === 'net' ? 'Internet sekin yoki uzilib qoldi. Bir ozdan keyin qayta urinib ko‘ring 💗' : 'Havola to‘liq ko‘chirilmaganga o‘xshaydi. Uni boshidan oxirigacha qayta ochib ko‘ring 💗';
   $('#retryBtn').style.display = 'block';
@@ -1495,8 +1511,9 @@ function updatePartnerPill() {
 }
 
 /* ---------- ekranlar ---------- */
-const show = id => $(id).classList.add('on');
-const hide = id => $(id).classList.remove('on');
+const reading = () => document.body.classList.toggle('reading', ['#noteScr', '#lettersScr'].some(i => $(i).classList.contains('on')));
+const show = id => { $(id).classList.add('on'); reading(); };
+const hide = id => { $(id).classList.remove('on'); reading(); };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let state = 'intro', stage = 'envelope';
 function setStage(s) { stage = s; sendHB(); }
@@ -1625,17 +1642,24 @@ function startPlay() {
   setTimeout(() => { if (state === 'play' && !fight && (ROLE === 'him' || partnerHere() || FREE)) toast('🎮 tugmasida oltita o‘yin bor, istagan payt birga o‘ynang', 5000); }, 15000);
 }
 let noteKey = '', mateKey = '';
+/* xat matni: uzun bo'lsa harflar kichrayadi va ichida suriladi, tugma doim ko'rinib turadi */
+const noteP = $('#noteText'), noteMore = () => noteP.parentElement.classList.toggle('more', noteP.scrollHeight - noteP.clientHeight - noteP.scrollTop > 12);
+noteP.addEventListener('scroll', noteMore, { passive: true }); addEventListener('resize', noteMore);
+function setNote(key, sig) {
+  const t = fill(C.notes[key]); noteP.textContent = t; $('#noteSig').textContent = sig;
+  noteP.parentElement.classList.toggle('long', t.length > 260 || t.split('\n').length > 9); noteP.scrollTop = 0; noteMore();
+}
 /* u xatni o'qiyotganda yigitda ham shu xat ochiq turadi, u yopsa yopiladi */
 function mateNote(key) {
   if (key === mateKey) return; const had = mateKey; mateKey = key;
   if (had && state !== 'note') hide('#noteScr');
   if (!key || key === 'birthday' || !C.notes[key] || ['intro', 'arrive', 'note', 'menu'].includes(state) || finalOn) return;
-  jv.x = jv.y = 0; $('#noteText').textContent = fill(C.notes[key]); $('#noteSig').textContent = `💌 ${C.toName} hozir o‘qiyapti`; $('#keepBtn').textContent = 'Yopish'; $('#keepBtn').onclick = () => hide('#noteScr'); show('#noteScr');
+  jv.x = jv.y = 0; setNote(key, `💌 ${C.toName} hozir o‘qiyapti`); $('#keepBtn').textContent = 'Yopish'; $('#keepBtn').onclick = () => hide('#noteScr'); show('#noteScr');
 }
 function showNote(key, after) {
   noteKey = key;
   state = 'note'; $('#hud').classList.remove('play'); $('#action').classList.remove('on');
-  $('#noteText').textContent = fill(C.notes[key]); $('#noteSig').textContent = '— ' + C.fromName;
+  setNote(key, '— ' + C.fromName);
   show('#noteScr'); send({ t: 'ev', k: 'note', note: key }); sendHB();
   $('#keepBtn').onclick = async () => { $('#keepBtn').onclick = null; noteKey = ''; if (!collected.includes(key)) collected.push(key); saveProg(); sendHB(); hide('#noteScr'); await wait(350); after(); };
 }
@@ -1658,7 +1682,7 @@ function doQuest() {
 let soloKey = '';
 function peekNote(key, after) {
   state = 'note'; $('#hud').classList.remove('play'); $('#action').classList.remove('on');
-  $('#noteText').textContent = fill(C.notes[key]); $('#noteSig').textContent = `— ${C.fromName} · ${C.toName} shunday ko‘radi`; $('#keepBtn').textContent = 'Yopish';
+  setNote(key, `— ${C.fromName} · ${C.toName} shunday ko‘radi`); $('#keepBtn').textContent = 'Yopish';
   show('#noteScr'); $('#keepBtn').onclick = () => { $('#keepBtn').onclick = null; hide('#noteScr'); after(); };
 }
 function soloStart(key) {
@@ -1978,6 +2002,12 @@ function readForm() { const o = {}; for (const [k, , t] of FIELDS) setP(o, k, to
 /* faqat saytdagidan farq qilgan matnlar qoralamaga yoziladi */
 function saveDraft() { const d = {}; for (const [k] of FIELDS) { const v = getP(C, k), now = fEl(k).value; if (now !== (Array.isArray(v) ? v.join('\n') : String(v))) d[k] = now; } if (Object.keys(d).length) LS.set(DRAFT, JSON.stringify(d)); else LS.del(DRAFT); }
 $('#textForm').addEventListener('input', saveDraft);
+function fillLinks() {
+  const base = location.origin + location.pathname;
+  $('#herLink').value = base + '#k=' + KEY; $('#hisLink').value = base + '#yigit&k=' + KEY; $('#testLink').value = base + '#sinov&k=' + KEY; $('#freeLink').value = base + '#erkin&k=' + KEY; $('#linkBox').style.display = 'block';
+}
+if (ROLE === 'him' && KEY && PACK.st === 'ok') { fillLinks(); $('#boyLinks').style.display = ''; $('#boyLinks').onclick = () => { $('#boyPhotos').onclick(); $('.photo-card').scrollTop = $('#linkBox').offsetTop - 12; }; }
+if (ROLE === 'him' && (PACK.st === 'nokey' || PACK.st === 'bad')) { $('#boyWarn').style.display = 'block'; $('#boyWarn').textContent = '⚠️ ' + (PACK.st === 'bad' ? 'Bu havoladagi kalit saytdagi faylga mos kelmadi' : 'Bu havolada maxfiy kalit yo‘q') + ', shuning uchun sayrda o‘zingiz yozgan xatlar emas, tayyor matnlar chiqadi. Xatlarni saqlagan brauzeringizdan oching yoki u yerdagi «🔗 Havolalar» dan o‘z havolangizni oling.'; }
 let formReady = false;
 $('#boyPhotos').onclick = () => {
   hide('#boyScr'); show('#photoScr'); window.paused3D = true;
@@ -1999,8 +2029,7 @@ $('#photoSave').onclick = async () => {
   LS.set('tk_key', KEY); PACK.st = 'ok';
   encBlob = new Blob([await seal({ v: 3, text: readForm() })], { type: 'application/octet-stream' });
   download();
-  const base = location.origin + location.pathname;
-  $('#herLink').value = base + '#k=' + KEY; $('#hisLink').value = base + '#yigit&k=' + KEY; $('#testLink').value = base + '#sinov&k=' + KEY; $('#freeLink').value = base + '#erkin&k=' + KEY;
+  fillLinks();
   const user = location.hostname.split('.')[0], repo = location.pathname.split('/').filter(Boolean)[0] || 'taklifnoma';
   $('#ghUpload').href = `https://github.com/${user}/${repo}/upload/main`;
   $('#photoDone').style.display = 'block'; $('#photoSave').textContent = 'Qayta saqlash 🔒'; $('#photoSave').disabled = false;
